@@ -44,9 +44,7 @@ if (debugState.enabled) {
       button.addEventListener("mouseenter", () => { button.style.background = "rgba(255,255,255,.24)"; });
       button.addEventListener("mouseleave", () => { button.style.background = "rgba(255,255,255,.12)"; });
       button.textContent = label;
-      button.addEventListener("click", () => {
-        if (isRunActive()) action();
-      });
+      button.addEventListener("click", action);
       panel.appendChild(button);
     };
 
@@ -54,8 +52,8 @@ if (debugState.enabled) {
     addCheckbox("무적", "godMode");
     addButton("다음 층", () => advanceFloor());
     addButton("보스 층", () => advanceFloor(floor + (5 - floor % 5)));
-    addButton("골드 +500", () => { gold += 500; updateUI(); });
-    // 값은 저장되는데 화면이 안 바뀌었음 -> 메뉴 다시 그리기
+    addButton("골드 +500", () => { if (isRunActive()) { gold += 500; updateUI(); } });
+    // 파편은 메인 메뉴 강화 화면에서 쓰니까 판 진행 중 검사 없이 동작 + 메뉴 다시 그리기
     addButton("영혼 파편 +100", () => { metaProgress.soulShards += 100; saveMetaProgress(); renderMetaMenu(); renderCharacterSelection(); });
 
     document.body.appendChild(panel);
