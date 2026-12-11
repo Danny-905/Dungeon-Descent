@@ -896,11 +896,16 @@ function onEnemyKilled(enemy) {
 // UI 업데이트
 // ========================================
 
+let lastShownGold = null;
+
 function updateUI() {
   const currentHp = Math.max(0, Math.ceil(player.hp));
   const hpBarFill = document.getElementById("hpBarFill");
+  const hpBarChip = document.getElementById("hpBarChip");
   const hpBarText = document.getElementById("hpBarText");
-  if (hpBarFill) hpBarFill.style.width = `${Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100))}%`;
+  const hpPercent = `${Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100))}%`;
+  if (hpBarFill) hpBarFill.style.width = hpPercent;
+  if (hpBarChip) hpBarChip.style.width = hpPercent;
   if (hpBarText) hpBarText.textContent = `${currentHp} / ${player.maxHp}`;
 
   const statValues = {
@@ -932,7 +937,16 @@ function updateUI() {
   const biomeElement = document.getElementById("biomeName");
   if (biomeElement) biomeElement.textContent = getCurrentBiome().name;
 
-  document.getElementById("gold").textContent = `🪙 ${gold}`;
+  const goldElement = document.getElementById("gold");
+  if (goldElement) {
+    goldElement.textContent = `🪙 ${gold}`;
+    if (lastShownGold !== null && gold > lastShownGold) {
+      goldElement.classList.remove("gold-pulse");
+      void goldElement.offsetWidth;
+      goldElement.classList.add("gold-pulse");
+    }
+  }
+  lastShownGold = gold;
 
   document.getElementById("kills").textContent = `☠ ${kills}`;
   const levelElement = document.getElementById("level");

@@ -3102,3 +3102,17 @@ h3,
   line-height: 1.7;
   text-align: left
 }
+
+.hp-meter { position: relative }
+#hpBarChip, #hpBarFill { position: absolute; left: 0; top: 0 }
+#hpBarChip { background: #ffe3ec; box-shadow: none; transition: width .5s ease .35s }
+@keyframes goldPulse {
+  0% { transform: scale(1.25); color: #ffe08a; text-shadow: 0 0 10px #ffcf4a }
+  100% { transform: scale(1) }
+}
+#gold { display: inline-block }
+.gold-pulse { animation: goldPulse .35s ease-out }
+@media (prefers-reduced-motion: reduce) {
+  .gold-pulse { animation: none }
+  #hpBarChip { transition: none }
+}
