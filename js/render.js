@@ -47,6 +47,20 @@ function drawPixelSprite(name, frame, x, y, width, height, flipX = false, row = 
 // 게임 그리기
 // ========================================
 
+function drawMeleeTelegraph(path, fillPath, urgent, pulse, progress) {
+  ctx.save();
+  ctx.globalAlpha = 0.12;
+  ctx.fillStyle = "#eb2d41";
+  ctx.fill(path);
+  ctx.globalAlpha = 0.12 + progress * 0.16;
+  ctx.fill(fillPath);
+  ctx.globalAlpha = pulse;
+  ctx.strokeStyle = urgent ? "rgba(255,145,145,1)" : "rgba(255,105,105,0.96)";
+  ctx.lineWidth = urgent ? 4 : 2.5;
+  ctx.stroke(path);
+  ctx.restore();
+}
+
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -302,24 +316,64 @@ function draw() {
     if (!enemy.isBoss && enemy.specialWindup > 0) {
       const type = enemy.archetypeId || "ghoul";
       const angle = enemy.specialAngle || 0;
+      const pulse = 0.7 + (Math.sin(Date.now() * 0.012) + 1) * 0.15;
+      const urgent = windupProgress > 0.75;
       ctx.save();
       ctx.strokeStyle = "rgba(255,105,105,0.96)";
       ctx.fillStyle = "rgba(235,45,65,0.30)";
       ctx.lineWidth = 2.5;
       if (type === "brute") {
-        ctx.beginPath(); ctx.arc(enemyX, enemyY, 92, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const radius = ENEMY_HITBOX.bruteSlamRadius;
+        const jump = Math.sin(windupProgress * Math.PI);
+        // 예전엔 원이 같이 점프함;; (jumpOffset 들어간 enemyY 대신 바닥 기준 enemy.y 사용)
+        ctx.fillStyle = "rgba(20,10,12,0.34)";
+        ctx.beginPath(); ctx.ellipse(enemy.x, enemy.y, 34 * (1 - jump * 0.35), 10 * (1 - jump * 0.35), 0, 0, Math.PI * 2); ctx.fill();
+        const path = new Path2D();
+        path.arc(enemy.x, enemy.y, radius, 0, Math.PI * 2);
+        const fillPath = new Path2D();
+        fillPath.arc(enemy.x, enemy.y, radius * windupProgress, 0, Math.PI * 2);
+        drawMeleeTelegraph(path, fillPath, urgent, pulse, windupProgress);
       } else if (type === "ghoul") {
-        // 망령의 검격 범위: 공격 각도와 진행 시간에 맞춰 부채꼴로 확장됩니다.
-        const progress = windupProgress;
-        const radius = 132 * (0.78 + progress * 0.22);
-        const spread = 0.58;
-        ctx.translate(enemyX, enemyY); ctx.rotate(angle);
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, radius, -spread, spread); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.arc(0, 0, radius, -spread, spread); ctx.stroke();
+        const radius = ENEMY_HITBOX.ghoulSwingOffset + ENEMY_HITBOX.ghoulSwingRadius;
+        const spread = ENEMY_HITBOX.ghoulSwingArc / 2 + ENEMY_HITBOX.ghoulSwingHalfAngle;
+        const path = new Path2D();
+        path.moveTo(enemyX, enemyY);
+        path.arc(enemyX, enemyY, radius, angle - spread, angle + spread);
+        path.closePath();
+        const fillPath = new Path2D();
+        fillPath.moveTo(enemyX, enemyY);
+        fillPath.arc(enemyX, enemyY, radius * windupProgress, angle - spread, angle + spread);
+        fillPath.closePath();
+        drawMeleeTelegraph(path, fillPath, urgent, pulse, windupProgress);
       } else if (type === "runner") {
-        ctx.translate(enemyX, enemyY); ctx.rotate(angle);
-        ctx.fillRect(0, -15, 86, 30); ctx.strokeRect(0, -15, 86, 30);
+        const radius = ENEMY_HITBOX.runnerLungeHalfWidth;
+        const deltaX = enemy.lungeEndX - enemy.x;
+        const deltaY = enemy.lungeEndY - enemy.y;
+        const progressEndX = enemy.x + deltaX * windupProgress;
+        const progressEndY = enemy.y + deltaY * windupProgress;
+        const path = new Path2D();
+        const fillPath = new Path2D();
+        const addCapsule = (shape, startX, startY, endX, endY) => {
+          const segmentX = endX - startX;
+          const segmentY = endY - startY;
+          const length = Math.hypot(segmentX, segmentY);
+          if (length === 0) {
+            shape.arc(startX, startY, radius, 0, Math.PI * 2);
+            return;
+          }
+          const segmentAngle = Math.atan2(segmentY, segmentX);
+          const normalX = -Math.sin(segmentAngle) * radius;
+          const normalY = Math.cos(segmentAngle) * radius;
+          shape.moveTo(startX + normalX, startY + normalY);
+          shape.lineTo(endX + normalX, endY + normalY);
+          shape.arc(endX, endY, radius, segmentAngle + Math.PI / 2, segmentAngle - Math.PI / 2, true);
+          shape.lineTo(startX - normalX, startY - normalY);
+          shape.arc(startX, startY, radius, segmentAngle - Math.PI / 2, segmentAngle + Math.PI / 2, true);
+          shape.closePath();
+        };
+        addCapsule(path, enemy.x, enemy.y, enemy.lungeEndX, enemy.lungeEndY);
+        addCapsule(fillPath, enemy.x, enemy.y, progressEndX, progressEndY);
+        drawMeleeTelegraph(path, fillPath, urgent, pulse, windupProgress);
       } else if (type === "cultist" || type === "shaman") {
         const shotCount = type === "cultist" ? 3 : 1;
         const spread = type === "cultist" ? 0.18 : 0;
@@ -353,34 +407,62 @@ function draw() {
       ctx.restore();
     }
 
-    // 공격 발동 순간에도 같은 범위를 더 진한 붉은색으로 짧게 강조합니다.
-    if (!enemy.isBoss && enemy.specialEffectTimer > 0) {
-      const type = enemy.archetypeId || "ghoul";
-      if (["ghoul", "brute"].includes(type)) {
+    // 망령 검기 + 잔상 2개 (판정이랑 같은 각도라 보이는 대로 맞음)
+    if (!enemy.isBoss && enemy.swingTimer > 0 && enemy.swingTimer <= ENEMY_HITBOX.ghoulSwingDuration) {
+      const swingAngle = getGhoulSwingAngle(enemy);
+      const radius = ENEMY_HITBOX.ghoulSwingRadius;
+      const offset = ENEMY_HITBOX.ghoulSwingOffset;
+      const halfAngle = ENEMY_HITBOX.ghoulSwingHalfAngle;
+      const step = ENEMY_HITBOX.ghoulSwingArc / (ENEMY_HITBOX.ghoulSwingDuration - 1);
+      ctx.save();
+      // 피격 흔들림 빼고 그림 (판정 위치랑 어긋나면 안 됨)
+      ctx.translate(enemy.x, enemy.y);
+      ctx.globalCompositeOperation = "lighter";
+      for (let ghost = 2; ghost >= 1; ghost--) {
+        const ghostAngle = swingAngle - ghost * step;
+        if (ghostAngle < enemy.specialAngle - ENEMY_HITBOX.ghoulSwingArc / 2) continue;
         ctx.save();
-        const progress = 1 - enemy.specialEffectTimer / 16;
-        if (type === "brute") {
-          // 착지 충격파가 바깥쪽으로 퍼지는 링으로 표현됩니다.
-          const radius = 132 * Math.max(0.08, progress);
-          ctx.globalAlpha = enemy.specialEffectTimer / 16;
-          ctx.strokeStyle = "#ff6b6b"; ctx.fillStyle = "rgba(255,35,55,0.18)";
-          ctx.lineWidth = 7;
-          ctx.beginPath(); ctx.arc(enemyX, enemyY, radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(enemyX, enemyY, radius * 0.68, 0, Math.PI * 2); ctx.stroke();
-        } else {
-          // 검날의 궤적을 부채꼴 검광으로 그려 검 휘두르기 동작을 강조합니다.
-          const angle = enemy.specialAngle || 0;
-          ctx.translate(enemyX, enemyY); ctx.rotate(angle);
-          ctx.globalAlpha = enemy.specialEffectTimer / 16;
-          ctx.strokeStyle = "#ffe0d6"; ctx.lineWidth = 8; ctx.lineCap = "round";
-          ctx.beginPath(); ctx.arc(0, 0, 104, -0.58 + progress * 0.18, 0.58 + progress * 0.18); ctx.stroke();
-          ctx.strokeStyle = "#ff5365"; ctx.lineWidth = 15;
-          ctx.beginPath(); ctx.arc(0, 0, 104, -0.58 + progress * 0.18, 0.58 + progress * 0.18); ctx.stroke();
-          ctx.strokeStyle = "rgba(255,245,230,0.95)"; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(0, 0, 104, -0.58 + progress * 0.18, 0.58 + progress * 0.18); ctx.stroke();
-        }
+        ctx.rotate(ghostAngle);
+        ctx.globalAlpha = ghost === 1 ? 0.35 : 0.15;
+        ctx.fillStyle = "rgba(255,70,85,0.85)";
+        ctx.beginPath(); ctx.arc(offset, 0, radius, -halfAngle, halfAngle); ctx.lineTo(offset, 0); ctx.closePath(); ctx.fill();
         ctx.restore();
       }
+      ctx.rotate(swingAngle);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "rgba(255,70,85,0.85)";
+      ctx.beginPath(); ctx.arc(offset, 0, radius, -halfAngle, halfAngle); ctx.lineTo(offset, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(255,170,160,0.55)";
+      ctx.beginPath(); ctx.arc(offset, 0, Math.max(1, radius - 8), -0.42, 0.42); ctx.lineTo(offset, 0); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(255,230,220,1)";
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(offset, 0, radius, -halfAngle, halfAngle); ctx.stroke();
+      ctx.restore();
+    }
+
+    // 공격 발동 순간에도 같은 범위를 더 진한 붉은색으로 짧게 강조합니다.
+    if (!enemy.isBoss && enemy.specialEffectTimer > 0 && enemy.archetypeId === "brute") {
+      ctx.save();
+      const progress = 1 - enemy.specialEffectTimer / 16;
+      const radius = ENEMY_HITBOX.bruteSlamRadius * Math.max(0.08, progress);
+      const groundX = enemy.slamX;
+      const groundY = enemy.slamY;
+      // 착지 충격파가 바깥쪽으로 퍼지는 링으로 표현됩니다.
+      ctx.globalAlpha = enemy.specialEffectTimer / 16;
+      ctx.strokeStyle = "#ff6b6b"; ctx.fillStyle = "rgba(255,35,55,0.18)";
+      ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.arc(groundX, groundY, radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(groundX, groundY, radius * 0.68, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 2;
+      for (let crack = 0; crack < 7; crack++) {
+        const angle = crack * Math.PI * 2 / 7;
+        const innerRadius = radius * 0.78;
+        ctx.beginPath();
+        ctx.moveTo(groundX + Math.cos(angle) * innerRadius, groundY + Math.sin(angle) * innerRadius);
+        ctx.lineTo(groundX + Math.cos(angle) * (innerRadius + 8), groundY + Math.sin(angle) * (innerRadius + 8));
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     // 4프레임 도트 스프라이트: 이동 중 프레임을 교체해 걷는 동작을 표현합니다.
