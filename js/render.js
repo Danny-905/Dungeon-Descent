@@ -148,6 +148,9 @@ function drawDebugHitboxes() {
   ctx.restore();
 }
 
+// 대시 잔상은 6개까지만 남김 (프레임당 위치 저장)
+const playerDashTrail = [];
+
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -240,22 +243,24 @@ function draw() {
   enemies.forEach((enemy) => {
     if (!enemy.isBoss || enemy.bossAttackTimer <= 0) return;
     const total = enemy.bossAttackType === "melee" ? 32 : enemy.bossAttackType === "shadowOrb" ? 46 : enemy.bossAttackType === "flameLine" ? 48 : enemy.bossAttackType === "iceFan" ? 54 : 62;
-    const progress = 1 - enemy.bossAttackTimer / Math.max(1, total - (enemy.bossPhase === 2 ? 10 : 0));
+    const progress = Math.max(0, Math.min(1, 1 - enemy.bossAttackTimer / Math.max(1, total - (enemy.bossPhase === 2 ? 10 : 0))));
     const pulse = 0.72 + Math.sin(progress * Math.PI * 8) * 0.16;
+    const urgent = progress >= 0.75;
     ctx.save();
     ctx.globalAlpha = pulse;
     ctx.strokeStyle = enemy.bossColor || "#ff4646";
     ctx.fillStyle = enemy.bossColor || "#ff4646";
     ctx.lineWidth = 3;
+    if (urgent) { ctx.globalAlpha = 1; ctx.shadowBlur = 10; ctx.shadowColor = enemy.bossColor || "#ff4646"; }
 
     if (enemy.bossAttackType === "melee" || enemy.bossAttackType === "flameLine") {
       ctx.translate(enemy.x, enemy.y);
       ctx.rotate(enemy.bossMeleeAngle);
       const length = enemy.bossAttackType === "flameLine" ? 230 : enemy.bossMeleeLength;
       const width = enemy.bossAttackType === "flameLine" ? 86 : enemy.bossMeleeWidth;
-      ctx.globalAlpha = pulse * 0.25;
-      ctx.fillRect(0, -width / 2, length, width);
-      ctx.globalAlpha = pulse;
+      ctx.globalAlpha = pulse * progress * 0.25;
+      ctx.fillRect(0, -width * progress / 2, length * progress, width * progress);
+      ctx.globalAlpha = urgent ? 1 : pulse;
       ctx.strokeRect(0, -width / 2, length, width);
       if (enemy.bossAttackType === "flameLine") {
         for (let x = 20; x < length; x += 38) {
@@ -266,7 +271,8 @@ function draw() {
       const shadowAim = Math.atan2(enemy.bossAttackY - enemy.y, enemy.bossAttackX - enemy.x);
        const shadowRange = getRayLengthToCanvasEdge(enemy.x, enemy.y, shadowAim);
        ctx.beginPath(); ctx.moveTo(enemy.x, enemy.y); ctx.lineTo(enemy.x + Math.cos(shadowAim) * shadowRange, enemy.y + Math.sin(shadowAim) * shadowRange); ctx.stroke();
-      ctx.beginPath(); ctx.arc(enemy.bossAttackX, enemy.bossAttackY, 16 + progress * 10, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(enemy.bossAttackX, enemy.bossAttackY, 16 + progress * 10, 0, Math.PI * 2);
+      ctx.globalAlpha = pulse * progress * 0.25; ctx.fill(); ctx.globalAlpha = urgent ? 1 : pulse; ctx.stroke();
     } else if (enemy.bossAttackType === "iceFan") {
       const aim = Math.atan2(enemy.bossAttackY - enemy.y, enemy.bossAttackX - enemy.x);
       for (let i = -2; i <= 2; i++) {
@@ -276,7 +282,7 @@ function draw() {
       }
     } else if (enemy.bossAttackType === "poisonPool") {
       ctx.beginPath(); ctx.arc(enemy.bossAttackX, enemy.bossAttackY, enemy.bossAttackRadius || 76, 0, Math.PI * 2);
-      ctx.globalAlpha = pulse * 0.22; ctx.fill(); ctx.globalAlpha = pulse; ctx.stroke();
+      ctx.globalAlpha = pulse * progress * 0.22; ctx.fill(); ctx.globalAlpha = urgent ? 1 : pulse; ctx.stroke();
       ctx.beginPath(); ctx.arc(enemy.bossAttackX, enemy.bossAttackY, (enemy.bossAttackRadius || 76) * 0.55, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.restore();
@@ -288,7 +294,7 @@ function draw() {
   enemies.forEach((enemy) => {
     if (!enemy.isBoss || enemy.bossAttackEffectTimer <= 0) return;
     const progress = enemy.bossAttackEffectTimer / 24;
-    const alpha = Math.min(1, progress * 1.8);
+    const alpha = Math.min(1, progress * 2.1);
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
 
@@ -555,6 +561,59 @@ function draw() {
     // 4프레임 도트 스프라이트: 이동 중 프레임을 교체해 걷는 동작을 표현합니다.
     const animationClock = gamePaused ? 0 : Date.now();
     const spriteFrame = Math.floor(animationClock / (enemy.isBoss ? 210 : 145)) % 4;
+    if (enemy.isBoss) {
+      const powered = enemy.phaseTwo || enemy.bossPhase === 2;
+      const pulse = 0.62 + Math.sin(Date.now() * (powered ? 0.009 : 0.005)) * (powered ? 0.2 : 0.12);
+      const radius = enemy.size * (powered ? 1.05 : 0.9);
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      const aura = ctx.createRadialGradient(enemyX, enemyY + enemy.size * 0.38, 1, enemyX, enemyY + enemy.size * 0.38, radius);
+      aura.addColorStop(0, enemy.bossColor || "#ff4646");
+      aura.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath(); ctx.ellipse(enemyX, enemyY + enemy.size * 0.42, radius, enemy.size * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    if (!enemy.isBoss) {
+      if (enemy.archetypeId === "runner" && enemy.lungeTimer > 0) {
+        for (let trail = 1; trail <= 3; trail++) {
+          const back = trail / 4;
+          ctx.save();
+          ctx.globalAlpha = trail === 1 ? 0.35 : trail === 2 ? 0.22 : 0.1;
+          ctx.fillStyle = enemy.color || "#e84a5f";
+          ctx.beginPath();
+          ctx.arc(enemy.x + (enemy.lungeStartX - enemy.x) * back, enemy.y + (enemy.lungeStartY - enemy.y) * back, enemy.size * 0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      if ((enemy.archetypeId === "cultist" || enemy.archetypeId === "shaman") && (enemy.specialWindup > 0 || enemy.rangedWindup > 0)) {
+        const progress = Math.max(
+          enemy.specialWindup > 0 ? windupProgress : 0,
+          enemy.rangedWindup > 0 ? 1 - enemy.rangedWindup / 24 : 0
+        );
+        ctx.save();
+        ctx.fillStyle = "#ffb45c";
+        ctx.shadowColor = "#ff7043";
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(enemyX, enemyY, 3 + progress * 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (!(enemy.archetypeId === "brute" && enemy.specialWindup > 0)) {
+        ctx.save();
+        ctx.globalAlpha = 0.28;
+        ctx.fillStyle = "#000";
+        ctx.beginPath();
+        ctx.ellipse(enemy.x, enemy.y + enemy.size * 0.38, enemy.size * 0.46, enemy.size * 0.16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
     const spriteKey = enemy.isBoss ? `boss_${enemy.bossElement === "fire" ? "ember" : enemy.bossElement === "frost" ? "frost" : enemy.bossElement === "poison" ? "plague" : "crypt"}` : `enemy_${enemy.archetypeId || "ghoul"}`;
     const spriteSize = enemy.isBoss ? enemy.size * 1.8 : enemy.size * 1.9;
     const facingLeft = (enemy.x > player.x);
@@ -609,6 +668,37 @@ function draw() {
   // ====================================
   // 플레이어
   // ====================================
+
+  if (player.dashTimer > 0) {
+    playerDashTrail.push({ x: player.x, y: player.y });
+    if (playerDashTrail.length > 6) playerDashTrail.shift();
+  } else {
+    playerDashTrail.length = 0;
+  }
+  playerDashTrail.forEach((point, index) => {
+    ctx.save();
+    ctx.globalAlpha = ((index + 1) / playerDashTrail.length) * 0.32;
+    ctx.fillStyle = "#67e8f9";
+    ctx.beginPath(); ctx.arc(point.x, point.y, player.size * 0.22, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,0.3)";
+  ctx.beginPath(); ctx.ellipse(player.x, player.y + player.size * 0.42, player.size * 0.48, player.size * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  if (player.hp / player.maxHp < 0.3) {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const pulse = 0.13 + (Math.sin(Date.now() / 420) + 1) * 0.035;
+    const vignette = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, Math.min(canvas.width, canvas.height) * 0.3, canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * 0.72);
+    vignette.addColorStop(0, "rgba(180,0,0,0)");
+    vignette.addColorStop(1, `rgba(220,0,0,${pulse})`);
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
 
   if (player.invincible % 10 < 5) {
     const animationClock = gamePaused ? 0 : Date.now();
