@@ -3,13 +3,14 @@
 // ========================================
 
 function attack(direction) {
-  if (abilitySelecting || shopSelecting || eventSelecting || gamePaused) return;
+  if (abilitySelecting || shopSelecting || eventSelecting || routeSelecting || gamePaused) return;
   if (player.attackCooldown > 0) return;
 
-  player.direction = direction;
-  player.facing = direction;
+  if (typeof direction === "number") { player.attackAngle = direction; player.direction = Math.abs(Math.cos(direction)) > Math.abs(Math.sin(direction)) ? (Math.cos(direction) < 0 ? "left" : "right") : (Math.sin(direction) < 0 ? "up" : "down"); } else { player.direction = direction; player.attackAngle = getFacingAngle(direction); }
+  player.facing = player.direction;
   player.attacking = true;
-  playSound("attack");
+  // 전사는 짧고 강렬한 검기 바람소리, 마법사는 기존 마력 발사음을 사용합니다.
+  playSound(player.characterId === "mage" ? "mageCast" : "swordSwing");
 
   // 아렌은 초기 파란 네모 캐릭터 시절의 회전형 검기 공격을 그대로 사용합니다.
   // 시안은 짧은 검기를 빠르게 두 번, 카르는 넓은 검기를 느리게 한 번 휘두릅니다.
@@ -54,6 +55,22 @@ function attack(direction) {
   player.hitEnemies = [];
 }
 
+
+// 마우스 왼쪽 클릭: 플레이어 기준 360도 자유 조준 공격
+(function bindMouseAttack() {
+  const attackCanvas = document.getElementById("game");
+  if (!attackCanvas) return;
+  attackCanvas.addEventListener("mousedown", (event) => {
+    if (event.button !== 0 || !gameRunning || gamePaused || abilitySelecting || shopSelecting || eventSelecting || routeSelecting) return;
+    const rect = attackCanvas.getBoundingClientRect();
+    const targetX = (event.clientX - rect.left) * (attackCanvas.width / rect.width);
+    const targetY = (event.clientY - rect.top) * (attackCanvas.height / rect.height);
+    const dx = targetX - player.x, dy = targetY - player.y;
+    if (Math.hypot(dx, dy) < 4) return;
+    attack(Math.atan2(dy, dx));
+  });
+})();
+
 function getFacingAngle(direction = player.direction) {
   if (direction === "up") return -Math.PI / 2;
   if (direction === "down") return Math.PI / 2;
@@ -75,7 +92,7 @@ function getAttackSwingState() {
 }
 
 function getSwordAngle() {
-  const angle = getFacingAngle();
+  const angle = Number.isFinite(player.attackAngle) ? player.attackAngle : getFacingAngle();
   const swingState = getAttackSwingState();
   // 원본 공격과 동일하게 검기가 약 162도 회전하며 휘둘러집니다.
   const swing = (swingState.progress - 0.5) * Math.PI * 0.9;
@@ -89,12 +106,9 @@ function applyPlayerAttackHit(enemy, damageMultiplier = 1) {
   const critical = Math.random() < (player.critChance || 0);
   if (critical) hitDamage = Math.round(hitDamage * 1.75);
   enemy.hp = Math.max(0, enemy.hp - hitDamage);
+  // 마법사의 마력탄이 적중할 때는 전용 마법 타격음을 재생합니다.
   playSound("hit");
-  createHitEffect(enemy, hitDamage);
-  if (critical) {
-    const message = document.getElementById("message");
-    if (message) message.textContent = `치명타! ${hitDamage} 피해`;
-  }
+  createHitEffect(enemy, hitDamage, critical);
   if (player.lifeSteal > 0) player.hp = Math.min(player.maxHp, player.hp + Math.max(1, Math.ceil(hitDamage * player.lifeSteal)));
   if (player.burnChance > 0 && Math.random() < player.burnChance) {
     enemy.burnTimer = Math.max(enemy.burnTimer || 0, 180);
@@ -118,7 +132,7 @@ function checkSwordHit() {
     player.hitEnemies = [];
   }
 
-  const angle = player.attackStyle === "bolt" ? getFacingAngle() : getSwordAngle();
+  const angle = player.attackStyle === "bolt" ? (Number.isFinite(player.attackAngle) ? player.attackAngle : getFacingAngle()) : getSwordAngle();
   const rangeScale = player.attackRange / 90;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
@@ -167,7 +181,7 @@ function checkSwordHit() {
 // ========================================
 
 function updatePlayer() {
-  if (abilitySelecting || shopSelecting || eventSelecting) {
+  if (abilitySelecting || shopSelecting || eventSelecting || routeSelecting) {
     return;
   }
 
@@ -175,19 +189,19 @@ function updatePlayer() {
 
   let dy = 0;
 
-  if (keys["w"]) {
+  if (keys[keyBinds.up]) {
     dy--;
   }
 
-  if (keys["s"]) {
+  if (keys[keyBinds.down]) {
     dy++;
   }
 
-  if (keys["a"]) {
+  if (keys[keyBinds.left]) {
     dx--;
   }
 
-  if (keys["d"]) {
+  if (keys[keyBinds.right]) {
     dx++;
   }
 
@@ -199,10 +213,17 @@ function updatePlayer() {
     dy *= 0.707;
   }
 
-  const moveMultiplier = player.slowTimer > 0 ? 0.62 : 1;
-  player.x += dx * player.speed * moveMultiplier;
-
-  player.y += dy * player.speed * moveMultiplier;
+  if (player.dashCooldown > 0) player.dashCooldown--;
+  if (player.dashTimer > 0) {
+    player.x += (player.dashX || 0) * 8.5;
+    player.y += (player.dashY || 0) * 8.5;
+    player.dashTimer--;
+    player.invincible = Math.max(player.invincible, 2);
+  } else {
+    const moveMultiplier = player.slowTimer > 0 ? 0.62 : 1;
+    player.x += dx * player.speed * moveMultiplier;
+    player.y += dy * player.speed * moveMultiplier;
+  }
 
   // 화면 밖으로 못 나가게
 

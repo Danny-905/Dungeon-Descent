@@ -1,9 +1,19 @@
+function getRayLengthToCanvasEdge(x, y, angle, padding = 8) {
+  const dx = Math.cos(angle), dy = Math.sin(angle);
+  const candidates = [];
+  if (dx > 0) candidates.push((canvas.width - padding - x) / dx);
+  if (dx < 0) candidates.push((padding - x) / dx);
+  if (dy > 0) candidates.push((canvas.height - padding - y) / dy);
+  if (dy < 0) candidates.push((padding - y) / dy);
+  return Math.max(0, Math.min(...candidates.filter(value => value >= 0)));
+}
+
 // ========================================
 // 도트 스프라이트 로더 / 프레임 렌더러
 // ========================================
 const pixelSpriteSheets = {};
 const pixelSpriteNames = [
-  "player_knight", "player_rogue", "player_mage", "player_berserker",
+  "player_knight", "player_mage",
   "enemy_ghoul", "enemy_brute", "enemy_runner", "enemy_cultist", "enemy_shaman",
   "boss_crypt", "boss_ember", "boss_frost", "boss_plague"
 ];
@@ -14,19 +24,20 @@ pixelSpriteNames.forEach((name) => {
   pixelSpriteSheets[name] = image;
 });
 
-function drawPixelSprite(name, frame, x, y, width, height, flipX = false) {
+function drawPixelSprite(name, frame, x, y, width, height, flipX = false, row = 0) {
   const image = pixelSpriteSheets[name];
   if (!image || !image.complete || !image.naturalWidth) return false;
-  const cellSize = name.startsWith("boss_") ? 48 : 32;
+  const cellSize = (name === "player_knight" || name === "player_mage") ? Math.floor(image.naturalWidth / 4) : (name.startsWith("boss_") ? 48 : 32);
   const frameIndex = Math.max(0, Math.min(3, frame | 0));
+  const rowIndex = Math.max(0, row | 0);
   ctx.save();
   ctx.imageSmoothingEnabled = false;
   if (flipX) {
     ctx.translate(x + width, y);
     ctx.scale(-1, 1);
-    ctx.drawImage(image, frameIndex * cellSize, 0, cellSize, cellSize, 0, 0, width, height);
+    ctx.drawImage(image, frameIndex * cellSize, rowIndex * cellSize, cellSize, cellSize, 0, 0, width, height);
   } else {
-    ctx.drawImage(image, frameIndex * cellSize, 0, cellSize, cellSize, x, y, width, height);
+    ctx.drawImage(image, frameIndex * cellSize, rowIndex * cellSize, cellSize, cellSize, x, y, width, height);
   }
   ctx.restore();
   return true;
@@ -151,13 +162,16 @@ function draw() {
         }
       }
     } else if (enemy.bossAttackType === "shadowOrb") {
-      ctx.beginPath(); ctx.moveTo(enemy.x, enemy.y); ctx.lineTo(enemy.bossAttackX, enemy.bossAttackY); ctx.stroke();
+      const shadowAim = Math.atan2(enemy.bossAttackY - enemy.y, enemy.bossAttackX - enemy.x);
+       const shadowRange = getRayLengthToCanvasEdge(enemy.x, enemy.y, shadowAim);
+       ctx.beginPath(); ctx.moveTo(enemy.x, enemy.y); ctx.lineTo(enemy.x + Math.cos(shadowAim) * shadowRange, enemy.y + Math.sin(shadowAim) * shadowRange); ctx.stroke();
       ctx.beginPath(); ctx.arc(enemy.bossAttackX, enemy.bossAttackY, 16 + progress * 10, 0, Math.PI * 2); ctx.stroke();
     } else if (enemy.bossAttackType === "iceFan") {
       const aim = Math.atan2(enemy.bossAttackY - enemy.y, enemy.bossAttackX - enemy.x);
       for (let i = -2; i <= 2; i++) {
         const a = aim + (i / 2) * (enemy.bossPhase === 2 ? 0.72 : 0.58);
-        ctx.beginPath(); ctx.moveTo(enemy.x, enemy.y); ctx.lineTo(enemy.x + Math.cos(a) * 245, enemy.y + Math.sin(a) * 245); ctx.stroke();
+        const rayLength = getRayLengthToCanvasEdge(enemy.x, enemy.y, a);
+         ctx.beginPath(); ctx.moveTo(enemy.x, enemy.y); ctx.lineTo(enemy.x + Math.cos(a) * rayLength, enemy.y + Math.sin(a) * rayLength); ctx.stroke();
       }
     } else if (enemy.bossAttackType === "poisonPool") {
       ctx.beginPath(); ctx.arc(enemy.bossAttackX, enemy.bossAttackY, enemy.bossAttackRadius || 76, 0, Math.PI * 2);
@@ -276,7 +290,98 @@ function draw() {
     }
 
     const enemyX = enemy.x + shakeX;
-    const enemyY = enemy.y + shakeY;
+    const windupProgress = enemy.specialWindup > 0
+      ? 1 - enemy.specialWindup / Math.max(1, enemy.specialWindupMax || 30)
+      : 0;
+    const jumpOffset = !enemy.isBoss && enemy.archetypeId === "brute" && enemy.specialWindup > 0
+      ? Math.sin(windupProgress * Math.PI) * 28
+      : 0;
+    const enemyY = enemy.y + shakeY - jumpOffset;
+
+    // 일반 적 공격 예고: 공격 판정을 붉은 반투명 영역으로 채워 위험 범위를 명확히 표시합니다.
+    if (!enemy.isBoss && enemy.specialWindup > 0) {
+      const type = enemy.archetypeId || "ghoul";
+      const angle = enemy.specialAngle || 0;
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,105,105,0.96)";
+      ctx.fillStyle = "rgba(235,45,65,0.30)";
+      ctx.lineWidth = 2.5;
+      if (type === "brute") {
+        ctx.beginPath(); ctx.arc(enemyX, enemyY, 92, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (type === "ghoul") {
+        // 망령의 검격 범위: 공격 각도와 진행 시간에 맞춰 부채꼴로 확장됩니다.
+        const progress = windupProgress;
+        const radius = 132 * (0.78 + progress * 0.22);
+        const spread = 0.58;
+        ctx.translate(enemyX, enemyY); ctx.rotate(angle);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, radius, -spread, spread); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, radius, -spread, spread); ctx.stroke();
+      } else if (type === "runner") {
+        ctx.translate(enemyX, enemyY); ctx.rotate(angle);
+        ctx.fillRect(0, -15, 86, 30); ctx.strokeRect(0, -15, 86, 30);
+      } else if (type === "cultist" || type === "shaman") {
+        const shotCount = type === "cultist" ? 3 : 1;
+        const spread = type === "cultist" ? 0.18 : 0;
+        const halfWidth = type === "cultist" ? 5 : 8;
+        for (let shot = 0; shot < shotCount; shot++) {
+          const offset = shot - (shotCount - 1) / 2;
+          const a = angle + offset * spread;
+          const range = getRayLengthToCanvasEdge(enemyX, enemyY, a);
+          ctx.save(); ctx.translate(enemyX, enemyY); ctx.rotate(a);
+          ctx.fillRect(0, -halfWidth, range, halfWidth * 2);
+          ctx.strokeRect(0, -halfWidth, range, halfWidth * 2);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+
+    // 기본 원거리 탄환의 예고선도 실제 사거리 끝까지 표시합니다.
+    if (!enemy.isBoss && enemy.rangedWindup > 0) {
+      const angle = enemy.rangedAngle || 0;
+      const range = getRayLengthToCanvasEdge(enemyX, enemyY, angle);
+      ctx.save();
+      ctx.translate(enemyX, enemyY); ctx.rotate(angle);
+      const alpha = 0.55 + Math.sin((24 - enemy.rangedWindup) * 0.55) * 0.18;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = "rgba(235,55,75,0.22)";
+      ctx.strokeStyle = "rgba(255,115,125,0.96)";
+      ctx.lineWidth = 2;
+      ctx.fillRect(0, -8, range, 16);
+      ctx.strokeRect(0, -8, range, 16);
+      ctx.restore();
+    }
+
+    // 공격 발동 순간에도 같은 범위를 더 진한 붉은색으로 짧게 강조합니다.
+    if (!enemy.isBoss && enemy.specialEffectTimer > 0) {
+      const type = enemy.archetypeId || "ghoul";
+      if (["ghoul", "brute"].includes(type)) {
+        ctx.save();
+        const progress = 1 - enemy.specialEffectTimer / 16;
+        if (type === "brute") {
+          // 착지 충격파가 바깥쪽으로 퍼지는 링으로 표현됩니다.
+          const radius = 132 * Math.max(0.08, progress);
+          ctx.globalAlpha = enemy.specialEffectTimer / 16;
+          ctx.strokeStyle = "#ff6b6b"; ctx.fillStyle = "rgba(255,35,55,0.18)";
+          ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.arc(enemyX, enemyY, radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(enemyX, enemyY, radius * 0.68, 0, Math.PI * 2); ctx.stroke();
+        } else {
+          // 검날의 궤적을 부채꼴 검광으로 그려 검 휘두르기 동작을 강조합니다.
+          const angle = enemy.specialAngle || 0;
+          ctx.translate(enemyX, enemyY); ctx.rotate(angle);
+          ctx.globalAlpha = enemy.specialEffectTimer / 16;
+          ctx.strokeStyle = "#ffe0d6"; ctx.lineWidth = 8; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.arc(0, 0, 104, -0.58 + progress * 0.18, 0.58 + progress * 0.18); ctx.stroke();
+          ctx.strokeStyle = "#ff5365"; ctx.lineWidth = 15;
+          ctx.beginPath(); ctx.arc(0, 0, 104, -0.58 + progress * 0.18, 0.58 + progress * 0.18); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,245,230,0.95)"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, 104, -0.58 + progress * 0.18, 0.58 + progress * 0.18); ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
 
     // 4프레임 도트 스프라이트: 이동 중 프레임을 교체해 걷는 동작을 표현합니다.
     const animationClock = gamePaused ? 0 : Date.now();
@@ -299,6 +404,15 @@ function draw() {
     }
     if (enemy.healFlash > 0) {
       ctx.fillStyle = "#86efac"; ctx.font = "bold 14px Arial"; ctx.textAlign = "center"; ctx.fillText("+", enemyX, enemyY - enemy.size / 2 - 7);
+    }
+    if (enemy.bossHealFlash > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.85, enemy.bossHealFlash / 30);
+      ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(enemyX, enemyY, enemy.size / 2 + 12 + (45 - enemy.bossHealFlash) * 0.45, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = "#86efac"; ctx.font = "bold 15px Arial"; ctx.textAlign = "center";
+      ctx.fillText("+", enemyX, enemyY - enemy.size / 2 - 20);
+      ctx.restore();
     }
 
     // 보스/정예 이름표
@@ -329,14 +443,65 @@ function draw() {
 
   if (player.invincible % 10 < 5) {
     const animationClock = gamePaused ? 0 : Date.now();
-    const spriteFrame = player.moving ? Math.floor(animationClock / 115) % 4 : (player.attacking ? 2 : 0);
+    const isKnight = (player.characterId || "knight") === "knight";
+    let spriteFrame = 0;
+    let spriteRow = 0;
+    if (isKnight) {
+      if (player.attacking) {
+        const duration = Math.max(1, player.attackTimerMax || 12);
+        const progress = 1 - Math.max(0, player.attackTimer || 0) / duration;
+        spriteFrame = Math.min(3, Math.floor(progress * 4));
+        spriteRow = 2;
+      } else if (player.moving) {
+        spriteFrame = Math.floor(animationClock / 115) % 4;
+        spriteRow = 1;
+      } else {
+        spriteFrame = Math.floor(animationClock / 320) % 4;
+        spriteRow = 0;
+      }
+    } else {
+      spriteFrame = player.moving ? Math.floor(animationClock / 115) % 4 : (player.attacking ? 2 : 0);
+    }
     const playerSpriteSize = 64;
     const spriteKey = `player_${player.characterId || "knight"}`;
-    const rendered = drawPixelSprite(spriteKey, spriteFrame, player.x - playerSpriteSize / 2, player.y - playerSpriteSize / 2, playerSpriteSize, playerSpriteSize, player.facing === "left");
+    const rendered = drawPixelSprite(spriteKey, spriteFrame, player.x - playerSpriteSize / 2, player.y - playerSpriteSize / 2, playerSpriteSize, playerSpriteSize, player.facing === "left", spriteRow);
     if (!rendered) {
       ctx.fillStyle = "#9ca3af";
       ctx.fillRect(player.x - player.size / 2, player.y - player.size / 2, player.size, player.size);
     }
+  }
+
+  // 상태이상에 걸리면 캐릭터 외곽에 속성 색상 테두리를 표시합니다.
+  const hasPoison = (player.poisonTimer || 0) > 0;
+  const hasSlow = (player.slowTimer || 0) > 0;
+  if (hasPoison || hasSlow) {
+    const statusColor = hasPoison ? "#8ee36b" : "#72dfff";
+    ctx.save();
+    ctx.strokeStyle = statusColor; ctx.fillStyle = statusColor;
+    ctx.shadowColor = statusColor; ctx.shadowBlur = 14;
+    ctx.globalAlpha = 0.75 + Math.sin(Date.now() / 120) * 0.18;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(player.x, player.y, 25 + Math.sin(Date.now() / 160) * 2, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 화면 왼쪽 위에 상태이상 종류와 남은 시간을 표시합니다.
+  const activeStatuses = [];
+  if (player.burnTimer > 0) activeStatuses.push({ label: "화상", timer: player.burnTimer, color: "#ff925b" });
+  if (hasPoison) activeStatuses.push({ label: "중독", timer: player.poisonTimer, color: "#8ee36b" });
+  if (hasSlow) activeStatuses.push({ label: "둔화", timer: player.slowTimer, color: "#72dfff" });
+  if (activeStatuses.length) {
+    ctx.save();
+    ctx.font = "bold 12px Arial"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    activeStatuses.forEach((status, index) => {
+      const y = 26 + index * 25;
+      ctx.fillStyle = "rgba(8,10,18,0.82)";
+      ctx.fillRect(20, y - 10, 104, 20);
+      ctx.strokeStyle = status.color; ctx.lineWidth = 1.5; ctx.strokeRect(20, y - 10, 104, 20);
+      ctx.fillStyle = status.color;
+      ctx.fillText(`${status.label}  ${(status.timer / 60).toFixed(1)}초`, 27, y);
+    });
+    ctx.restore();
   }
 
   // ====================================
@@ -389,8 +554,8 @@ function drawSword() {
   ctx.globalCompositeOperation = "lighter";
 
   if (player.attackStyle === "bolt") {
-    // 엘리안: 기존 직선 관통 마력탄 시각 효과 유지
-    const angle = getFacingAngle(player.direction);
+    // 엘리안: 마우스로 조준한 실제 공격 각도를 사용해 360도 전 방향으로 발사합니다.
+    const angle = Number.isFinite(player.attackAngle) ? player.attackAngle : getFacingAngle(player.direction);
     const length = 168 * (player.attackRange / 90);
     const width = 10 + intensity * 8;
     ctx.rotate(angle);
@@ -408,6 +573,15 @@ function drawSword() {
       ctx.fillStyle = "rgba(190,160,255,0.9)";
       ctx.fillRect(x, -3, 5, 6);
     }
+    // 발사 방향이 한눈에 보이도록 마력탄 끝부분을 밝은 창끝 형태로 강조합니다.
+    ctx.fillStyle = "rgba(235,250,255,0.98)";
+    ctx.beginPath();
+    ctx.moveTo(length + 10, 0);
+    ctx.lineTo(length - 7, -width * 0.72);
+    ctx.lineTo(length - 3, 0);
+    ctx.lineTo(length - 7, width * 0.72);
+    ctx.closePath();
+    ctx.fill();
   } else {
     // 아렌의 원본 검기 모션: 휘두르는 각도에 맞춰 반월형 검기가 함께 회전합니다.
     ctx.rotate(getSwordAngle());

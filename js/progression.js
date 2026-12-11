@@ -26,7 +26,8 @@ const DEFAULT_META_PROGRESS = {
   discoveredEvents: [],
   unlockedAchievements: [],
   totalSynergies: 0,
-  upgrades: { vitality: 0, might: 0, fortune: 0, ward: 0 }
+  upgrades: { vitality: 0, might: 0, fortune: 0, ward: 0, dash: 0 },
+  rebirths: 0
 };
 
 function loadMetaProgress() {
@@ -43,7 +44,8 @@ function loadMetaProgress() {
       discoveredEvents: Array.isArray(saved.discoveredEvents) ? saved.discoveredEvents : [],
       unlockedAchievements: Array.isArray(saved.unlockedAchievements) ? saved.unlockedAchievements : [],
       totalSynergies: Number(saved.totalSynergies) || 0,
-      upgrades: { ...DEFAULT_META_PROGRESS.upgrades, ...(saved.upgrades || {}) }
+      upgrades: { ...DEFAULT_META_PROGRESS.upgrades, ...(saved.upgrades || {}) },
+      rebirths: Math.max(0, Number(saved.rebirths) || 0)
     };
   } catch (error) {
     console.warn("영구 성장 데이터를 불러오지 못했습니다.", error);
@@ -58,7 +60,8 @@ const META_UPGRADES = [
   { id: "vitality", name: "생명력 각인", icon: "❤️", description: "탐험 시작 시 최대 체력 +5", maxLevel: 5, cost: (level) => 12 + level * 10 },
   { id: "might", name: "전투의 각인", icon: "⚔️", description: "탐험 시작 시 공격력 +1", maxLevel: 5, cost: (level) => 15 + level * 12 },
   { id: "fortune", name: "황금의 각인", icon: "💰", description: "탐험 시작 골드 +10", maxLevel: 5, cost: (level) => 10 + level * 10 },
-  { id: "ward", name: "수호의 각인", icon: "🛡️", description: "탐험 시작 방어력 +1", maxLevel: 5, cost: (level) => 14 + level * 11 }
+  { id: "ward", name: "수호의 각인", icon: "🛡️", description: "탐험 시작 방어력 +1", maxLevel: 5, cost: (level) => 14 + level * 11 },
+  { id: "dash", name: "기동의 각인", icon: "💨", description: "회피 재사용 대기시간 -9프레임", maxLevel: 5, cost: (level) => 18 + level * 13 }
 ];
 
 function saveMetaProgress() {
@@ -70,6 +73,10 @@ function saveMetaProgress() {
 }
 
 function refreshCharacterUnlocks() {
+  const previousIds = metaProgress.unlockedCharacters || ["knight"];
+  metaProgress.unlockedCharacters = previousIds.filter(id => CHARACTERS.some(character => character.id === id));
+  if (!metaProgress.unlockedCharacters.includes("knight")) metaProgress.unlockedCharacters.unshift("knight");
+  const removedLegacyCharacters = metaProgress.unlockedCharacters.length !== previousIds.length;
   let unlockedAny = false;
   CHARACTERS.forEach((character) => {
     const alreadyUnlocked = metaProgress.unlockedCharacters.includes(character.id);
@@ -78,7 +85,7 @@ function refreshCharacterUnlocks() {
       unlockedAny = true;
     }
   });
-  if (unlockedAny) saveMetaProgress();
+  if (unlockedAny || removedLegacyCharacters) saveMetaProgress();
   return unlockedAny;
 }
 
@@ -101,7 +108,6 @@ function renderCharacterSelection() {
     card.innerHTML = `
       <span class="character-portrait">${unlocked ? `<img src="images/characters/${character.id}.png" alt="${character.name}">` : "🔒"}</span>
       <span class="character-name">${unlocked ? character.name : "미해금 캐릭터"}</span>
-      <span class="character-unlock">${unlocked ? character.title : character.unlock}</span>
     `;
     if (unlocked) {
       card.addEventListener("click", () => {
@@ -141,6 +147,7 @@ function renderMetaMenu() {
     <div><strong>${metaProgress.soulShards}</strong><span>영혼 파편</span></div>
     <div><strong>${metaProgress.runs}</strong><span>탐험 횟수</span></div>
     <div><strong>${metaProgress.highestFloor}</strong><span>최고 도달 층</span></div>
+    <div><strong>${metaProgress.rebirths || 0}</strong><span>환생 횟수</span></div>
   `;
 
   upgrades.innerHTML = "<h3>영구 강화</h3>";
@@ -160,6 +167,25 @@ function renderMetaMenu() {
     upgrades.appendChild(card);
   });
 
+  const rebirthReady = META_UPGRADES.every((upgrade) =>
+    (Number(metaProgress.upgrades[upgrade.id]) || 0) >= upgrade.maxLevel
+  );
+  if (rebirthReady) {
+    const rebirthCard = document.createElement("div");
+    rebirthCard.className = "meta-rebirth-card";
+    const count = Number(metaProgress.rebirths) || 0;
+    rebirthCard.innerHTML = `
+      <div class="meta-rebirth-copy">
+        <strong>♻ 환생 가능</strong>
+        <span>영구 강화 단계가 모두 최대입니다. 환생하면 영구 강화가 초기화되고, 공격력·최대 체력 +10%, 방어력 +5% 보너스를 얻습니다.</span>
+        <small>현재 환생 ${count}회 · 누적 보너스: 공격력/체력 ${Math.round((Math.pow(1.1, count) - 1) * 100)}% · 방어력 ${Math.round((Math.pow(1.05, count) - 1) * 100)}%</small>
+      </div>
+      <button type="button">환생하기</button>
+    `;
+    rebirthCard.querySelector("button").addEventListener("click", performRebirth);
+    upgrades.appendChild(rebirthCard);
+  }
+
   unlocks.innerHTML = `<h3>캐릭터 해금 (${metaProgress.unlockedCharacters.length}/${CHARACTERS.length})</h3>`;
   CHARACTERS.forEach((character) => {
     const unlocked = metaProgress.unlockedCharacters.includes(character.id);
@@ -177,7 +203,12 @@ const META_ACHIEVEMENTS = [
   { id: "deep_explorer", name: "심층 탐험가", description: "20층에 도달합니다.", reward: 12, check: (m) => m.highestFloor >= 20 },
   { id: "relic_collector", name: "유물 수집가", description: "서로 다른 유물 12종을 발견합니다.", reward: 10, check: (m) => m.discoveredRelics.length >= 12 },
   { id: "synergy_master", name: "공명의 연구가", description: "유물 시너지 3종을 발동합니다.", reward: 10, check: (m) => m.totalSynergies >= 3 },
-  { id: "unyielding", name: "불굴의 의지", description: "탐험을 10회 마칩니다.", reward: 15, check: (m) => m.runs >= 10 }
+  { id: "unyielding", name: "불굴의 의지", description: "탐험을 10회 마칩니다.", reward: 15, check: (m) => m.runs >= 10 },
+  { id: "veteran", name: "노련한 탐험가", description: "누적 몬스터 500마리를 처치합니다.", reward: 18, check: (m) => m.totalKills >= 500 },
+  { id: "abyss_walker", name: "심연의 보행자", description: "40층에 도달합니다.", reward: 20, check: (m) => m.highestFloor >= 40 },
+  { id: "boss_breaker", name: "파쇄자", description: "보스를 누적 15회 처치합니다.", reward: 20, check: (m) => m.totalBosses >= 15 },
+  { id: "relic_archivist", name: "유물 기록관", description: "서로 다른 유물 20종을 발견합니다.", reward: 18, check: (m) => m.discoveredRelics.length >= 20 },
+  { id: "deep_endurance", name: "끝없는 하강", description: "한 번의 탐험에서 60층에 도달합니다.", reward: 25, check: (m) => m.highestFloor >= 60 }
 ];
 
 function addDiscovery(listName, id) {
@@ -270,6 +301,20 @@ function purchaseMetaUpgrade(id) {
   renderCharacterSelection();
 }
 
+function performRebirth() {
+  const ready = META_UPGRADES.every((upgrade) =>
+    (Number(metaProgress.upgrades[upgrade.id]) || 0) >= upgrade.maxLevel
+  );
+  if (!ready) return;
+  const confirmed = window.confirm("환생하면 모든 영구 강화 단계가 초기화됩니다. 환생 보너스는 영구적으로 유지됩니다. 진행할까요?");
+  if (!confirmed) return;
+  META_UPGRADES.forEach((upgrade) => { metaProgress.upgrades[upgrade.id] = 0; });
+  metaProgress.rebirths = (Number(metaProgress.rebirths) || 0) + 1;
+  saveMetaProgress();
+  renderMetaMenu();
+  renderCharacterSelection();
+}
+
 function recordRunProgress(runData) {
   if (!runData) return 0;
   const runKills = Math.max(0, Number(runData.kills) || 0);
@@ -290,11 +335,16 @@ function recordRunProgress(runData) {
 }
 
 function getMetaStartingBonuses() {
+  const rebirths = Math.max(0, Number(metaProgress.rebirths) || 0);
   return {
     hp: (Number(metaProgress.upgrades.vitality) || 0) * 5,
     damage: Number(metaProgress.upgrades.might) || 0,
     gold: (Number(metaProgress.upgrades.fortune) || 0) * 10,
-    defense: Number(metaProgress.upgrades.ward) || 0
+    defense: Number(metaProgress.upgrades.ward) || 0,
+    dashCooldown: Math.max(60, 105 - (Number(metaProgress.upgrades.dash) || 0) * 9),
+    hpMultiplier: Math.pow(1.10, rebirths),
+    damageMultiplier: Math.pow(1.10, rebirths),
+    defenseMultiplier: Math.pow(1.05, rebirths)
   };
 }
 

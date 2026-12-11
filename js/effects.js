@@ -13,7 +13,7 @@ let screenShake = 0;
 // 적 피격 효과 생성
 // ========================================
 
-function createHitEffect(enemy, damage) {
+function createHitEffect(enemy, damage, critical = false) {
   // 적의 체력바 애니메이션을 위한 초기값
   if (enemy.displayHp === undefined) {
     enemy.displayHp = enemy.hp + damage;
@@ -33,6 +33,7 @@ function createHitEffect(enemy, damage) {
     x: enemy.x,
     y: enemy.y - enemy.size,
     damage: damage,
+    critical: !!critical,
     life: 35,
     maxLife: 35
   });
@@ -137,7 +138,7 @@ function drawHitEffects() {
       ctx.font = "bold 16px Arial";
       ctx.textAlign = "center";
       ctx.lineWidth = 3;
-      ctx.strokeStyle = "#3b1010";
+      ctx.strokeStyle = effect.critical ? "#3b080d" : "#3b1010";
 
       ctx.strokeText(
         "-" + effect.damage,
@@ -146,7 +147,7 @@ function drawHitEffects() {
       );
 
       // 피해 숫자
-      ctx.fillStyle = "#fff1a8";
+      ctx.fillStyle = effect.critical ? "#ff3b4f" : "#fff1a8";
 
       ctx.fillText(
         "-" + effect.damage,

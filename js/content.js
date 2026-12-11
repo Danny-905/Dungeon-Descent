@@ -5,31 +5,17 @@
 
 const CHARACTERS = [
   {
-    id: "knight", name: "기사단장 아렌", title: "무너진 성벽의 수호자", icon: "🛡️",
+    id: "knight", name: "아렌", title: "", icon: "🛡️",
     description: "균형 잡힌 정면 검기로 안정적인 근접 전투를 펼칩니다.",
     passive: "수호자의 맹세 · 받는 피해 -1", unlock: "기본 해금",
     unlockedByDefault: true, stats: { hp: 120, damage: 25, speed: 2.9, defense: 2, attackSpeed: 1, finalDamage: 1, critChance: 0.03 }
   },
   {
-    id: "rogue", name: "그림자 도적 시안", title: "어둠 속의 추격자", icon: "🗡️",
-    description: "빠른 쌍검을 교차해 짧은 범위의 적을 연속으로 베어냅니다.",
-    passive: "그림자 발놀림 · 공격 속도 +18%, 이동 속도 +0.35", unlock: "누적 몬스터 30마리 처치",
-    unlockedByDefault: false, unlockRule: (m) => m.totalKills >= 30,
-    stats: { hp: 90, damage: 23, speed: 3.35, defense: 0, attackSpeed: 1.18, finalDamage: 1.02, critChance: 0.12 }
-  },
-  {
-    id: "mage", name: "별빛 술사 엘리안", title: "봉인된 별의 계승자", icon: "🔮",
+    id: "mage", name: "엘리안", title: "", icon: "🔮",
     description: "직선으로 관통하는 마력탄으로 멀리 있는 적을 공격합니다.",
     passive: "별의 파동 · 최종 대미지 +12%", unlock: "보스 2회 처치",
     unlockedByDefault: false, unlockRule: (m) => m.totalBosses >= 2,
     stats: { hp: 85, damage: 29, speed: 2.75, defense: 0, attackSpeed: 0.96, finalDamage: 1.12, critChance: 0.06 }
-  },
-  {
-    id: "berserker", name: "혈맹 광전사 카르", title: "상처로 타오르는 전사", icon: "🩸",
-    description: "느리지만 넓은 범위를 휩쓰는 강력한 도끼 강타를 사용합니다.",
-    passive: "피의 갈망 · 체력 40% 이하에서 대미지 +30%", unlock: "한 번의 탐험에서 15층 도달",
-    unlockedByDefault: false, unlockRule: (m) => m.highestFloor >= 15,
-    stats: { hp: 105, damage: 32, speed: 2.85, defense: 1, attackSpeed: 0.95, finalDamage: 1.04, critChance: 0.04 }
   }
 ];
 

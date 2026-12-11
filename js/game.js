@@ -5,6 +5,25 @@
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
+// 중앙 알림: 1초간 표시한 뒤 1초 동안 서서히 사라집니다.
+let gameMessageFadeTimer = null;
+let gameMessageClearTimer = null;
+function showGameMessage(text) {
+  const message = document.getElementById("message");
+  if (!message) return;
+  if (gameMessageFadeTimer) clearTimeout(gameMessageFadeTimer);
+  if (gameMessageClearTimer) clearTimeout(gameMessageClearTimer);
+  message.style.transition = "none";
+  message.style.opacity = "1";
+  message.textContent = text;
+  // 브라우저가 표시 상태를 먼저 반영한 다음 페이드아웃을 시작합니다.
+  requestAnimationFrame(() => {
+    message.style.transition = "opacity 1s ease";
+    gameMessageFadeTimer = setTimeout(() => { message.style.transition = "opacity 1s ease"; message.style.opacity = "0"; }, 1000);
+  });
+  gameMessageClearTimer = setTimeout(() => { message.textContent = ""; }, 2000);
+}
+
 // ========================================
 // 게임 변수
 // ========================================
@@ -16,6 +35,7 @@ let kills = 0;
 let level = 1;
 let experience = 0;
 let experienceToNextLevel = 30;
+let pendingLevelUps = 0;
 let floorEventHandled = false;
 
 let gameRunning = false;
@@ -33,18 +53,24 @@ let eventEncounterCompleted = false;
 let pendingTrialReward = false;
 let bossKillsThisRun = 0;
 let runRecorded = false;
+let autosaveFrameCounter = 0;
+let routeSelecting = false;
+let nextRoomModifier = "normal";
+const RUN_SAVE_KEY = "dungeonDescentActiveRunV1";
+const routeOverlay = document.getElementById("routeOverlay");
+const routeChoices = document.getElementById("routeChoices");
 let lastRunShardReward = 0;
 let activeSynergies = [];
 let activatedSynergies = new Set();
 
 // 다음 층 카운트다운
 let floorCountdownActive = false;
-let floorCountdownTime = 5;
+let floorCountdownTime = 2;
 // 카운트다운 종료 후 상점으로 갈지 여부
 let countdownToShop = false;
 
 // 5초를 밀리초로 저장
-const FLOOR_COUNTDOWN_DURATION = 5000;
+const FLOOR_COUNTDOWN_DURATION = 2000;
 
 // 카운트다운 HTML 요소
 const floorCountdown = document.getElementById("floorCountdown");
@@ -115,6 +141,7 @@ const player = {
   thornDamage: 0,
   reviveAvailable: false,
   burnTimer: 0,
+  poisonTimer: 0,
   slowTimer: 0
 };
 
@@ -136,9 +163,6 @@ const eventChoices = document.getElementById("eventChoices");
 
 let shopSelecting = false;
 
-// 이번 상점에서 상품별 구매 횟수 기록
-let shopPurchaseCount = 0;
-let shopProductPurchaseCounts = {};
 
 const shopOverlay = document.getElementById("shopOverlay");
 
@@ -191,59 +215,12 @@ const reservedAbilities = [
 // 상점 상품 목록
 // ========================================
 
-const shopProducts = [
-  {
-    id: "heal", name: "응급 회복약", icon: "🧪",
-    description: "최대 체력의 35%를 회복합니다.", basePrice: 55, limit: Infinity,
-    buy() {
-      if (player.hp >= player.maxHp) { shopMessage.textContent = "현재 체력이 이미 가득 차 있습니다."; return false; }
-      player.hp = Math.min(player.maxHp, player.hp + Math.ceil(player.maxHp * 0.35));
-      return true;
-    }
-  },
-  {
-    id: "emberOil", name: "화염 기름", icon: "🔥",
-    description: "공격이 25% 확률로 적에게 화상을 부여합니다.", basePrice: 105, limit: 1,
-    buy() { player.burnChance += 0.25; return true; }
-  },
-  {
-    id: "assassinMark", name: "암살자의 인장", icon: "✦",
-    description: "치명타 확률 +12%", basePrice: 125, limit: 1,
-    buy() { player.critChance = Math.min(0.75, player.critChance + 0.12); return true; }
-  },
-  {
-    id: "shadowCloak", name: "그림자 망토", icon: "🌑",
-    description: "받는 피해 10% 감소, 이동 속도 +0.15", basePrice: 145, limit: 1,
-    buy() { player.damageReduction = Math.min(0.65, player.damageReduction + 0.10); player.speed += 0.15; return true; }
-  },
-  {
-    id: "echoSigil", name: "메아리 문장", icon: "🔱",
-    description: "공격 시 18% 확률로 55% 추가 피해를 줍니다.", basePrice: 165, limit: 1,
-    buy() { player.doubleStrikeChance += 0.18; return true; }
-  },
-  {
-    id: "frostCore", name: "빙결의 핵", icon: "❄️",
-    description: "보스에게 주는 피해 +18%, 방어력 +1", basePrice: 185, limit: 1,
-    buy() { player.bossDamageMultiplier *= 1.18; player.defense += 1; return true; }
-  },
-  {
-    id: "bloodPact", name: "피의 맹약", icon: "🩸",
-    description: "최대 체력 -12, 최종 대미지 +22%", basePrice: 195, limit: 1,
-    buy() {
-      if (player.maxHp <= 12 || player.hp <= 1) { shopMessage.textContent = "최대 체력이 부족합니다."; return false; }
-      player.maxHp -= 12; player.hp = Math.min(player.hp, player.maxHp); player.finalDamageMultiplier *= 1.22; return true;
-    }
-  },
-  {
-    id: "greedSeal", name: "탐욕의 인장", icon: "🪙",
-    description: "이후 몬스터 처치 골드 +30%, 공격력 +4", basePrice: 175, limit: 1,
-    buy() { player.goldBonusMultiplier *= 1.30; player.damage += 4; return true; }
-  }
-];
-
+// 상점은 능력치 상품 대신 실제 미보유 유물을 판매합니다.
 function getShopPrice(product) {
+  const rarityPrice = { "일반": 105, "희귀": 155 };
+  const basePrice = product.basePrice || rarityPrice[product.rarity] || 130;
   const depthMultiplier = 1 + Math.max(0, floor - 1) * 0.035;
-  return Math.round(product.basePrice * depthMultiplier / 5) * 5;
+  return Math.round(basePrice * depthMultiplier / 5) * 5;
 }
 
 let currentShopProducts = [];
@@ -256,6 +233,8 @@ const mainMenuOverlay = document.getElementById("mainMenuOverlay");
 const pauseOverlay = document.getElementById("pauseOverlay");
 
 function startGame() {
+  try { localStorage.removeItem(RUN_SAVE_KEY); } catch(e) {}
+  updateResumeButton();
   closeMetaMenu();
   closeCodexMenu();
   mainMenuOverlay.style.display = "none";
@@ -266,6 +245,7 @@ function startGame() {
 }
 
 function returnToMainMenu() {
+  if (typeof closeSettingsPanel === "function") closeSettingsPanel();
   gameRunning = false;
   gamePaused = false;
   abilitySelecting = false;
@@ -284,7 +264,10 @@ function returnToMainMenu() {
   renderCharacterSelection();
 }
 
+function saveAndReturnToMenu() { saveActiveRun(); returnToMainMenu(); }
+
 function resumeGame() {
+  if (typeof closeSettingsPanel === "function") closeSettingsPanel();
   gamePaused = false;
   gameRunning = true;
   pauseOverlay.style.display = "none";
@@ -313,6 +296,8 @@ document.addEventListener("keydown", function (e) {
 // ========================================
 
 const keys = {};
+const DEFAULT_KEY_BINDS = { up: "w", down: "s", left: "a", right: "d", attackUp: "arrowup", attackDown: "arrowdown", attackLeft: "arrowleft", attackRight: "arrowright" };
+let keyBinds = (() => { try { return { ...DEFAULT_KEY_BINDS, ...JSON.parse(localStorage.getItem("descentKeyBinds") || "{}") }; } catch (_) { return { ...DEFAULT_KEY_BINDS }; } })();
 
 // 이동 키
 document.addEventListener("keydown", function (e) {
@@ -334,15 +319,11 @@ document.addEventListener("keydown", function (e) {
 
   let direction = null;
 
-  if (e.key === "ArrowUp") {
-    direction = "up";
-  } else if (e.key === "ArrowDown") {
-    direction = "down";
-  } else if (e.key === "ArrowLeft") {
-    direction = "left";
-  } else if (e.key === "ArrowRight") {
-    direction = "right";
-  }
+  const pressed = e.key.toLowerCase();
+  if (pressed === keyBinds.attackUp) direction = "up";
+  else if (pressed === keyBinds.attackDown) direction = "down";
+  else if (pressed === keyBinds.attackLeft) direction = "left";
+  else if (pressed === keyBinds.attackRight) direction = "right";
 
   if (direction !== null) {
     e.preventDefault();
@@ -376,30 +357,35 @@ function createItems() {
 // ========================================
 
 function updateItems() {
-  if (abilitySelecting || shopSelecting || eventSelecting) {
+  if (abilitySelecting || shopSelecting || eventSelecting || routeSelecting) {
     return;
   }
 
   for (let i = items.length - 1; i >= 0; i--) {
     const item = items[i];
 
-    const distance = Math.hypot(
-      player.x - item.x,
+    const dx = player.x - item.x;
+    const dy = player.y - item.y;
+    const distance = Math.hypot(dx, dy);
 
-      player.y - item.y
-    );
+    // 층 클리어 카운트다운 동안 바닥의 전리품을 플레이어에게 빠르게 끌어당김
+    if (floorCountdownActive && distance > 0) {
+      const pullSpeed = Math.min(distance, Math.max(8, distance * 0.22));
+      item.x += (dx / distance) * pullSpeed;
+      item.y += (dy / distance) * pullSpeed;
+    }
 
-    if (distance < 25) {
+    if (distance < 25 || (floorCountdownActive && distance <= 25 + 10)) {
       // 골드
 
       if (item.type === "gold") {
         gold += Math.max(1, Math.ceil(5 * player.goldBonusMultiplier));
-        playSound("gold");
+        playSound("itemPickup");
       }
 
       // 회복
       else {
-        playSound("heal");
+        playSound("itemPickup");
         player.hp = Math.min(
           player.maxHp,
 
@@ -419,11 +405,12 @@ function updateItems() {
 function nextFloor() {
   // 능력 선택 / 상점 중이면 중복 실행 방지
 
-  if (abilitySelecting || shopSelecting || eventSelecting) {
+  if (abilitySelecting || shopSelecting || eventSelecting || routeSelecting) {
     return;
   }
 
   floor++;
+  try { localStorage.removeItem(RUN_SAVE_KEY); } catch(e) {}
   floorEventHandled = false;
   eventEncounterCompleted = false;
   enemyProjectiles = [];
@@ -455,8 +442,10 @@ function nextFloor() {
   // 새로운 층의 적과 아이템 생성
 
   createEnemies();
+  nextRoomModifier = "normal";
 
   createItems();
+  saveActiveRun();
 }
 
 // ========================================
@@ -472,14 +461,13 @@ function gainExperience(amount) {
     level++;
     playSound("levelUp");
 
-    // 레벨업 시 최대 체력과 공격력만 증가
+    // 기존 레벨업 방식: 최대 체력과 공격력이 자동으로 증가합니다.
     player.maxHp += 10;
     player.hp = Math.min(player.maxHp, player.hp + 10);
     player.damage += 5;
-
-    // 다음 레벨에 필요한 경험치 증가
     experienceToNextLevel = 30 + level * 20;
   }
+  pendingLevelUps = 0;
 }
 
 // ========================================
@@ -507,7 +495,7 @@ function update() {
 
   // 층을 클리어했을 때 해당 층의 이벤트를 한 번만 실행
   if (!floorEventHandled && !abilitySelecting && !shopSelecting &&
-      !eventSelecting && !floorCountdownActive && enemies.length === 0) {
+      !eventSelecting && !routeSelecting && !floorCountdownActive && enemies.length === 0) {
     floorEventHandled = true;
 
     // 층 구성: 3·8·13층은 상점, 4·9·14층은 단일 이벤트, 5·10·15층은 보스
@@ -571,7 +559,7 @@ function updateBiomeHazards() {
       if (hazard.type === "frost") {
         player.slowTimer = Math.max(player.slowTimer, 3);
       } else if (hazard.tick <= 0) {
-        damagePlayer(hazard.type === "fire" ? 5 : 3, null, hazard.type);
+        damagePlayer(hazard.damage ?? (hazard.type === "fire" ? 5 : 3), null, hazard.type);
         hazard.tick = 55;
       }
     }
@@ -584,11 +572,28 @@ function updateBiomeHazards() {
 // 플레이어 상태 효과
 // ========================================
 
+function getCappedStatusTickDamage(rawDamage = 1) {
+  const cap = Math.max(1, Math.ceil(player.maxHp * 0.10));
+  return Math.min(Math.max(0, Number(rawDamage) || 0), cap);
+}
+
 function updatePlayerStatuses() {
   if (player.burnTimer > 0) {
     player.burnTimer--;
     if (player.burnTimer % 45 === 0) {
-      player.hp -= 1;
+      player.hp -= getCappedStatusTickDamage(1);
+      if (player.hp <= 0 && player.reviveAvailable) {
+        player.reviveAvailable = false;
+        player.hp = Math.max(1, Math.ceil(player.maxHp * 0.35));
+        player.invincible = 120;
+        document.getElementById("message").textContent = "불사조의 깃털이 발동했습니다!";
+      }
+    }
+  }
+  if (player.poisonTimer > 0) {
+    player.poisonTimer--;
+    if (player.poisonTimer % 45 === 0) {
+      player.hp -= getCappedStatusTickDamage(1);
       if (player.hp <= 0 && player.reviveAvailable) {
         player.reviveAvailable = false;
         player.hp = Math.max(1, Math.ceil(player.maxHp * 0.35));
@@ -603,6 +608,17 @@ function updatePlayerStatuses() {
 // ========================================
 // 유물 시너지
 // ========================================
+
+function getRelicSynergyProgress(synergy) {
+  const [tagA, tagB] = synergy.tags;
+  const hasA = ownedRelics.some(relic => (relic.tags || []).includes(tagA));
+  const hasB = ownedRelics.some(relic => (relic.tags || []).includes(tagB));
+  const paired = ownedRelics.some((first, index) => ownedRelics.slice(index + 1).some(second =>
+    ((first.tags || []).includes(tagA) && (second.tags || []).includes(tagB)) ||
+    ((first.tags || []).includes(tagB) && (second.tags || []).includes(tagA))
+  ));
+  return paired ? 2 : (hasA || hasB ? 1 : 0);
+}
 
 function activateRelicSynergies() {
   RELIC_SYNERGIES.forEach((synergy) => {
@@ -619,15 +635,15 @@ function activateRelicSynergies() {
       synergy.apply();
       activatedSynergies.add(synergy.id);
       activeSynergies.push(synergy);
+      if (typeof renderActiveSynergies === "function") renderActiveSynergies();
       markSynergyDiscovered();
-      const message = document.getElementById("message");
-      if (message) message.textContent = `✦ 유물 시너지 발동: ${synergy.name} — ${synergy.description}`;
+      showGameMessage(`✦ 유물 시너지 발동: ${synergy.name} — ${synergy.description}`);
     }
   });
 }
 
 function grantRandomRelic() {
-  const unowned = relics.filter((relic) => !ownedRelics.some((owned) => owned.id === relic.id));
+  const unowned = relics.filter((relic) => relic.rarity !== "전설" && !ownedRelics.some((owned) => owned.id === relic.id));
   if (unowned.length === 0) {
     player.damage += 8;
     player.maxHp += 10;
@@ -684,6 +700,7 @@ function showEventRoom() {
   accept.addEventListener("click", () => resolveDungeonEvent(event.id, "accept"));
   eventChoices.appendChild(accept);
 
+  // 모든 이벤트는 보상을 받지 않고 지나갈 수 있습니다.
   const skip = document.createElement("button");
   skip.type = "button";
   skip.className = "event-card event-action-card event-action-secondary";
@@ -718,8 +735,7 @@ function resolveDungeonEvent(eventId, action = "accept") {
   activeDungeonEvent = null;
   if (action === "skip") {
     eventOverlay.style.display = "none";
-    const message = document.getElementById("message");
-    if (message) message.textContent = `${event.name}을(를) 지나쳤습니다.`;
+    showGameMessage(`${event.name}을(를) 지나쳤습니다.`);
     floorEventHandled = true;
     startFloorCountdown(false);
     return;
@@ -832,12 +848,13 @@ function resolveDungeonEvent(eventId, action = "accept") {
     }
   }
 
-  if (message) message.textContent = result;
+  showGameMessage(result);
   updateRelicInventory();
   updateUI();
 
   if (eventId === "trial") return;
   floorEventHandled = true;
+  // 이벤트 결과 팝업 없이 보상 메시지만 표시하고 다음 층으로 진행합니다.
   startFloorCountdown(false);
 }
 
@@ -868,8 +885,7 @@ function onEnemyKilled(enemy) {
     player.hp = Math.min(player.maxHp, player.hp + heal);
     eventEncounterCompleted = true;
     floorEventHandled = false;
-    const message = document.getElementById("message");
-    if (message) message.textContent = `도전 성공! ${reward} Gold와 체력 ${heal} 회복을 획득했습니다.`;
+    showGameMessage(`도전 성공! ${reward} Gold와 체력 ${heal} 회복을 획득했습니다.`);
   }
 }
 
@@ -885,7 +901,6 @@ function updateUI() {
   if (hpBarText) hpBarText.textContent = `${currentHp} / ${player.maxHp}`;
 
   const statValues = {
-    statMaxHp: player.maxHp,
     statDamage: Math.round(player.damage),
     statAttackSpeed: `${Math.round(player.attackSpeedMultiplier * 100)}%`,
     statSpeed: player.speed.toFixed(2),
@@ -908,13 +923,6 @@ function updateUI() {
   if (heroName && typeof CHARACTERS !== "undefined") {
     const selected = CHARACTERS.find((character) => character.id === player.characterId);
     if (selected) heroName.textContent = selected.name;
-  }
-  const heartDisplay = document.getElementById("heartDisplay");
-  if (heartDisplay) {
-    const heartCount = Math.max(4, Math.min(8, Math.ceil(player.maxHp / 25)));
-    const filledHearts = Math.max(0, Math.ceil((player.hp / player.maxHp) * heartCount));
-    const heartMarkup = Array.from({ length: heartCount }, (_, index) => `<span class="${index < filledHearts ? "heart-on" : "heart-off"}">♥</span>`).join("");
-    if (heartDisplay.dataset.markup !== heartMarkup) { heartDisplay.innerHTML = heartMarkup; heartDisplay.dataset.markup = heartMarkup; }
   }
   const relicCount = document.getElementById("relicCount");
   if (relicCount) relicCount.textContent = `${ownedRelics.length} / ${relics.length}`;
@@ -952,6 +960,8 @@ function gameOver() {
   if (runRecorded) return;
   runRecorded = true;
   gameRunning = false;
+  try { localStorage.removeItem(RUN_SAVE_KEY); } catch(e) {}
+  updateResumeButton();
 
   abilitySelecting = false;
 
@@ -985,6 +995,7 @@ function restartGame() {
   kills = 0;
 
   level = 1;
+  pendingLevelUps = 0;
   experience = 0;
   experienceToNextLevel = 30;
   floorEventHandled = false;
@@ -994,8 +1005,12 @@ function restartGame() {
   pendingTrialReward = false;
   bossKillsThisRun = 0;
   runRecorded = false;
+  routeSelecting = false; nextRoomModifier = "normal";
+  routeOverlay.style.display = "none";
+  player.dashCooldown = 0; player.dashTimer = 0; player.dashX = 0; player.dashY = 0; player.dashCooldownMax = 105;
   activeSynergies = [];
   activatedSynergies = new Set();
+  if (typeof renderActiveSynergies === "function") renderActiveSynergies();
   enemyProjectiles = [];
   floorHazards = [];
   biomeHazardCooldown = 540;
@@ -1005,18 +1020,19 @@ function restartGame() {
   // ====================================
 
   const chosenCharacter = CHARACTERS.find((character) => character.id === selectedCharacterId) || CHARACTERS[0];
+  selectedCharacterId = chosenCharacter.id;
   const metaBonus = getMetaStartingBonuses();
+  player.dashCooldownMax = metaBonus.dashCooldown;
   player.characterId = chosenCharacter.id;
-  player.hp = chosenCharacter.stats.hp + metaBonus.hp;
-  player.maxHp = chosenCharacter.stats.hp + metaBonus.hp;
-  player.damage = chosenCharacter.stats.damage + metaBonus.damage;
+  player.hp = Math.round((chosenCharacter.stats.hp + metaBonus.hp) * metaBonus.hpMultiplier);
+  player.maxHp = Math.round((chosenCharacter.stats.hp + metaBonus.hp) * metaBonus.hpMultiplier);
+  player.damage = Math.round((chosenCharacter.stats.damage + metaBonus.damage) * metaBonus.damageMultiplier);
   player.speed = chosenCharacter.stats.speed;
-  player.defense = chosenCharacter.stats.defense + metaBonus.defense;
+  player.defense = Math.max(0, (chosenCharacter.stats.defense + metaBonus.defense + 1) * metaBonus.defenseMultiplier - 1);
 
   player.attackRange = 90;
   player.attackSpeedMultiplier = chosenCharacter.stats.attackSpeed;
   player.finalDamageMultiplier = chosenCharacter.stats.finalDamage;
-  player.defense = chosenCharacter.stats.defense + metaBonus.defense;
   player.thirdHitBonus = 0;
   player.attackCount = 0;
   player.critChance = chosenCharacter.stats.critChance || 0;
@@ -1035,6 +1051,7 @@ function restartGame() {
   player.thornDamage = 0;
   player.reviveAvailable = false;
   player.burnTimer = 0;
+  player.poisonTimer = 0;
   player.slowTimer = 0;
   player.hourglass = false;
   gold = metaBonus.gold;
@@ -1087,7 +1104,6 @@ function restartGame() {
 
   floorCountdown.style.display = "none";
 
-  shopPurchaseCount = 0;
   shopRerollCount = 0;
 
   shopOverlay.style.display = "none";
@@ -1117,6 +1133,7 @@ function restartGame() {
   createItems();
 
   updateUI();
+  saveActiveRun();
 }
 
 // ========================================
@@ -1138,7 +1155,11 @@ function showAbilitySelection() {
   abilityChoices.innerHTML = "";
 
   // 유물을 모두 모으기 전에는 미보유 유물 중 3개 선택
-  const unowned = relics.filter((relic) => !ownedRelics.some((owned) => owned.id === relic.id));
+  const allUnowned = relics.filter((relic) => !ownedRelics.some((owned) => owned.id === relic.id));
+  const bossReward = floor % 5 === 0;
+  const unowned = bossReward
+    ? allUnowned.filter((relic) => ["희귀", "전설"].includes(relic.rarity))
+    : allUnowned.filter((relic) => relic.rarity === "일반");
   const choosingRelics = unowned.length > 0;
   const choices = shuffleList(choosingRelics ? unowned : abilities).slice(0, 3);
 
@@ -1146,8 +1167,8 @@ function showAbilitySelection() {
   const subtitle = abilityOverlay.querySelector("p");
   title.textContent = choosingRelics ? "✨ 유물을 선택하세요" : "⬆ 스탯을 선택하세요";
   subtitle.textContent = choosingRelics
-    ? "보스 보상: 유물을 하나를 선택하세요."
-    : "모든 유물을 모았습니다. 스탯 하나를 강화하세요.";
+    ? (bossReward ? "보스 처치 보상: 희귀 또는 전설 유물 중 하나를 선택하세요." : "일반 유물 중 하나를 선택하세요.")
+    : (bossReward ? "획득 가능한 희귀·전설 유물이 없습니다. 스탯을 강화하세요." : "획득 가능한 일반 유물이 없습니다. 스탯을 강화하세요.");
 
   choices.forEach((choice) => {
     const card = document.createElement("div");
@@ -1195,19 +1216,26 @@ function updateRelicInventory() {
     return;
   }
 
+  // 플레이 화면의 보유 유물 영역은 유물 이미지로만 표시합니다.
   ownedRelics.forEach((relic) => {
     const item = document.createElement("div");
-    item.className = "relic-inventory-item";
-    item.title = `${relic.name}: ${relic.description}`;
-    item.innerHTML = `${relic.image ? `<img src="${relic.image}" alt="${relic.name}">` : `<span class="relic-inventory-icon">${relic.icon}</span>`}<span>${relic.name}</span>`;
-    inventory.appendChild(item);
-  });
+    item.className = "relic-inventory-item relic-achievement-card relic-image-only";
+    item.dataset.rarity = relic.rarity || "일반";
+    item.setAttribute("aria-label", relic.name || "보유 유물");
+    const relicSynergies = RELIC_SYNERGIES.filter(synergy => (relic.tags || []).some(tag => synergy.tags.includes(tag)));
+    item.title = relicSynergies.map(synergy => `${synergy.name} (${ownedRelics.filter(owned => owned.id !== relic.id && (owned.tags || []).some(tag => synergy.tags.includes(tag) && !(relic.tags || []).some(ownTag => ownTag === tag))).length ? "1" : "0"}/2)`).join(" · ");
 
-  activeSynergies.forEach((synergy) => {
-    const item = document.createElement("div");
-    item.className = "relic-synergy-item";
-    item.textContent = `✦ ${synergy.name}`;
-    item.title = synergy.description;
+    if (relic.image) {
+      const img = document.createElement("img");
+      img.src = relic.image;
+      img.alt = relic.name || "유물";
+      item.appendChild(img);
+    } else {
+      const icon = document.createElement("span");
+      icon.className = "relic-inventory-icon";
+      icon.textContent = relic.icon || "◇";
+      item.appendChild(icon);
+    }
     inventory.appendChild(item);
   });
 }
@@ -1224,8 +1252,8 @@ function startFloorCountdown(toShop = false, toEvent = false) {
 
   floorCountdown.style.display = "block";
 
-  countdownText.textContent = toEvent ? "5초 뒤 특별 이벤트 방이 열립니다" : toShop ? "5초 뒤 상점이 열립니다" : "5초 뒤 다음 층으로 넘어갑니다";
-  countdownNumber.textContent = "5";
+  countdownText.textContent = toEvent ? "2초 뒤 특별 이벤트 방이 열립니다" : toShop ? "2초 뒤 상점이 열립니다" : "2초 뒤 다음 층으로 넘어갑니다";
+  countdownNumber.textContent = "2";
   countdownProgress.style.width = "100%";
 }
 
@@ -1263,6 +1291,8 @@ function updateFloorCountdown() {
       showShop();
     } else if (floor % 5 === 0) {
       showAbilitySelection();
+    } else if (floor % 3 === 0) {
+      showRouteSelection();
     } else {
       nextFloor();
     }
@@ -1270,110 +1300,158 @@ function updateFloorCountdown() {
 }
 
 // ========================================
-// 상점 표시
+// 방 선택 / 진행 저장
 // ========================================
-
-function showShop() {
-  shopSelecting = true;
-
-  shopPurchaseCount = 0;
-  shopProductPurchaseCounts = {};
-  shopRerollCount = 0;
-
-  shopOverlay.style.display = "flex";
-  playSound("shop");
-
-  shopMessage.textContent = "";
-
-  const randomProducts = shuffleList(shopProducts.filter((product) => product.id !== "heal")).slice(0, 3);
-  currentShopProducts = [shopProducts.find((product) => product.id === "heal"), ...randomProducts];
-  createShopItems();
-
-  updateShopUI();
+function showRouteSelection() {
+  routeSelecting = true;
+  routeOverlay.style.display = "flex";
+  routeChoices.innerHTML = "";
+  const options = [
+    { id:"battle", icon:"⚔️", name:"전투 방", desc:"기본적인 다음 층입니다. 위험과 보상이 균형 잡혀 있습니다.", reward:"표준 전투" },
+    { id:"treasure", icon:"💎", name:"보물 방", desc:"다음 층 시작 전에 골드와 보급품을 획득합니다.", reward:"골드 +35~55 · 회복 구슬" },
+    { id:"rest", icon:"🕯️", name:"휴식 방", desc:"안전한 제단에서 체력을 회복하고 다음 층으로 이동합니다.", reward:"최대 체력의 30% 회복" },
+    { id:"elite", icon:"☠️", name:"정예 방", desc:"강화된 적이 등장하지만 처치하면 추가 골드를 얻습니다.", reward:"정예 전투 · 추가 보상" }
+  ];
+  options.forEach(option => {
+    const button = document.createElement("button");
+    button.className = "route-card";
+    button.innerHTML = `<strong>${option.icon} ${option.name}</strong><span>${option.desc}</span><em>${option.reward}</em>`;
+    button.addEventListener("click", () => chooseRoute(option.id));
+    routeChoices.appendChild(button);
+  });
+}
+function chooseRoute(id) {
+  if (!routeSelecting) return;
+  routeSelecting = false;
+  routeOverlay.style.display = "none";
+  nextRoomModifier = id;
+  if (id === "treasure") {
+    const reward = Math.floor(35 + Math.random() * 21);
+    gold += reward;
+    player.hp = Math.min(player.maxHp, player.hp + Math.ceil(player.maxHp * 0.08));
+    const msg = document.getElementById("message"); if (msg) msg.textContent = `보물 방 보상: 골드 ${reward} 및 소량 회복`;
+  } else if (id === "rest") {
+    const healed = Math.ceil(player.maxHp * 0.30);
+    player.hp = Math.min(player.maxHp, player.hp + healed);
+    const msg = document.getElementById("message"); if (msg) msg.textContent = `휴식 제단에서 체력 ${healed} 회복`;
+  } else if (id === "elite") {
+    const msg = document.getElementById("message"); if (msg) msg.textContent = "정예 방을 선택했습니다. 강력한 적이 기다립니다.";
+  }
+  nextFloor();
+}
+function saveActiveRun() {
+  if (!gameRunning || runRecorded) return;
+  const save = {
+    version:3, floor, pendingFloorAdvance: !!floorCountdownActive, gold, kills, level, experience, experienceToNextLevel,
+    bossKillsThisRun, characterId:player.characterId,
+    player:Object.fromEntries(Object.entries(player).filter(([k,v]) => typeof v === "number" || typeof v === "string" || typeof v === "boolean")),
+    // 현재 층의 적과 바닥 아이템도 함께 저장해 이어하기 때 재생성 보상을 막습니다.
+    enemies: floorCountdownActive ? [] : enemies,
+    items: floorCountdownActive ? [] : items,
+    relicIds:ownedRelics.map(r => r.id), savedAt:Date.now()
+  };
+  try { localStorage.setItem(RUN_SAVE_KEY, JSON.stringify(save)); updateResumeButton(); } catch(e) { console.warn("진행 저장 실패", e); }
+}
+function updateResumeButton() {
+  const button = document.getElementById("resumeRunButton");
+  if (!button) return;
+  try { button.style.display = localStorage.getItem(RUN_SAVE_KEY) ? "block" : "none"; } catch(e) { button.style.display = "none"; }
+}
+function resumeSavedRun() {
+  let save;
+  try { save = JSON.parse(localStorage.getItem(RUN_SAVE_KEY) || "null"); } catch(e) { save = null; }
+  if (!save || ![1,2,3].includes(save.version)) { updateResumeButton(); return; }
+  closeMetaMenu(); closeCodexMenu();
+  mainMenuOverlay.style.display = "none"; document.getElementById("gameOver").style.display = "none";
+  const advanceSavedFloor = !!save.pendingFloorAdvance;
+  floor = Math.max(1, (save.floor|0) + (advanceSavedFloor ? 1 : 0)); gold = save.gold|0; kills = save.kills|0;
+  level = Math.max(1, save.level|0); pendingLevelUps = 0; experience = save.experience|0; experienceToNextLevel = save.experienceToNextLevel || 50;
+  bossKillsThisRun = save.bossKillsThisRun|0; selectedCharacterId = ["knight", "mage"].includes(save.characterId) ? save.characterId : "knight";
+  Object.assign(player, save.player || {});
+  if (!["knight", "mage"].includes(player.characterId)) player.characterId = selectedCharacterId;
+  ownedRelics = (save.relicIds || []).map(id => relics.find(r => r.id === id)).filter(Boolean);
+  runRecorded = false; routeSelecting = false; abilitySelecting = false; shopSelecting = false; eventSelecting = false;
+  floorEventHandled = false; eventEncounterCompleted = false; floorCountdownActive = false;
+  routeOverlay.style.display = "none"; abilityOverlay.style.display = "none"; shopOverlay.style.display = "none"; eventOverlay.style.display = "none"; floorCountdown.style.display = "none";
+  // 저장된 플레이어 좌표를 유지하고 일시적인 공격 상태만 초기화합니다.
+  if (!Number.isFinite(player.x)) player.x = 400;
+  if (!Number.isFinite(player.y)) player.y = 250;
+  player.attacking = false; player.attackTimer = 0; player.attackCooldown = 0; player.hitEnemies = [];
+  gamePaused = false; gameRunning = true;
+  if (!advanceSavedFloor && save.version >= 3 && Array.isArray(save.enemies) && Array.isArray(save.items)) {
+    // 저장 당시의 층 상태를 그대로 복원합니다. 처치한 적이나 획득한 아이템이 되살아나지 않습니다.
+    enemies = save.enemies;
+    items = save.items;
+  } else {
+    // 이전 저장 형식 또는 층 클리어 대기 저장은 새 층을 생성합니다.
+    createEnemies();
+    createItems();
+  }
+  updateRelicInventory(); updateUI();
+  const idle = document.getElementById("pauseIdle"); if (idle) idle.style.display = "block";
+  saveActiveRun();
 }
 
 // ========================================
-// 상점 상품 생성
+// 상점 표시
 // ========================================
+
+function getAvailableShopRelics() {
+  return shuffleList(relics.filter((relic) => ["일반", "희귀"].includes(relic.rarity) && !ownedRelics.some((owned) => owned.id === relic.id)));
+}
+
+function showShop() {
+  shopSelecting = true;
+  shopRerollCount = 0;
+  shopOverlay.style.display = "flex";
+  playSound("shop");
+  shopMessage.textContent = "골드로 새로운 유물을 구매하세요.";
+  currentShopProducts = getAvailableShopRelics().slice(0, 4);
+  createShopItems();
+  updateShopUI();
+  if (!currentShopProducts.length) shopMessage.textContent = "새 유물은 모두 수집했습니다. 남은 골드로 능력치를 강화하세요.";
+  renderShopUpgrades();
+}
 
 function createShopItems() {
   shopItems.innerHTML = "";
-
-  currentShopProducts.forEach((product, index) => {
+  if (!currentShopProducts.length) shopItems.innerHTML = '<div class="shop-empty">구매할 유물이 없습니다. 아래 강화 항목을 이용하세요.</div>';
+  currentShopProducts.forEach((relic, index) => {
     const card = document.createElement("div");
-
     card.className = "shop-item";
-
-    card.innerHTML = `
-
-                <div class="shop-item-icon">
-                    ${product.icon}
-                </div>
-
-                <div class="shop-item-name">
-                    ${product.name}
-                </div>
-
-                <div class="shop-item-description">
-                    ${product.description}
-                </div>
-
-                <div class="shop-item-price">
-                    💰 ${getShopPrice(product)} Gold
-                </div>
-
-            `;
-
-    card.addEventListener("click", function () {
-      buyShopItem(index, card);
-    });
-
+    const image = relic.image ? `<img src="${relic.image}" alt="${relic.name}" class="shop-relic-image">` : `<div class="shop-item-icon">${relic.icon || "✨"}</div>`;
+    card.innerHTML = `${image}<div class="shop-item-name">${relic.name}</div><div class="shop-item-description"><span class="relic-rarity">${relic.rarity || "일반"}</span><br>${relic.description}</div><div class="shop-item-price">💰 ${getShopPrice(relic)} Gold</div>`;
+    card.addEventListener("click", () => buyShopItem(index, card));
     shopItems.appendChild(card);
   });
 }
 
-// ========================================
-// 상점 상품 구매
-// ========================================
-
 function buyShopItem(index, card) {
-  const product = currentShopProducts[index];
-  const purchased = shopProductPurchaseCounts[product.id] || 0;
-
-  // 상품별 구매 제한 확인 (회복은 무제한)
-  if (purchased >= product.limit) {
-    shopMessage.textContent = `${product.name} 구매 제한을 모두 사용했습니다.`;
+  const relic = currentShopProducts[index];
+  if (!relic) return;
+  if (ownedRelics.some((owned) => owned.id === relic.id)) {
+    shopMessage.textContent = "이미 보유한 유물입니다.";
     return;
   }
-
-  // 골드 부족
-
-  const price = getShopPrice(product);
+  const price = getShopPrice(relic);
   if (gold < price) {
     shopMessage.textContent = "Gold가 부족합니다.";
-
     return;
   }
-
-  // 체력이 가득 찬 상태에서
-  // 체력 회복을 누른 경우
-
-  const success = product.buy();
-
-  if (!success) {
-    return;
-  }
-
-  // 구매 효과음과 골드 차감
-  playSound("purchase");
   gold -= price;
-
-  // 전체 구매 횟수와 해당 상품 구매 횟수 증가
-  shopPurchaseCount++;
-  shopProductPurchaseCounts[product.id] = purchased + 1;
-
-  shopMessage.textContent = `${product.name} 구매 완료!`;
+  relic.apply();
+  ownedRelics.push(relic);
+  markRelicDiscovered(relic.id);
+  activateRelicSynergies();
+  updateRelicInventory();
+  playSound("purchase");
+  shopMessage.textContent = `${relic.name} 획득!`;
+  // 구매한 유물만 현재 재고에서 제거합니다. 새 상품은 재고 새로고침 시에만 입고됩니다.
+  currentShopProducts.splice(index, 1);
+  createShopItems();
+  updateUI();
   updateShopUI();
+  renderShopUpgrades();
 }
 
 // ========================================
@@ -1383,14 +1461,11 @@ function buyShopItem(index, card) {
 function updateShopUI() {
   shopGold.textContent = `💰 Gold: ${gold}`;
   const rerollCost = 45 + floor * 5 + shopRerollCount * 35;
-  const relicCost = 160 + floor * 12;
   if (shopRerollButton) {
+    const stockAvailable = getAvailableShopRelics().length > 0;
+    shopRerollButton.style.display = stockAvailable ? "" : "none";
     shopRerollButton.textContent = `재고 새로고침 · ${rerollCost}G`;
     shopRerollButton.disabled = gold < rerollCost;
-  }
-  if (shopRelicButton) {
-    shopRelicButton.textContent = `무작위 유물 감정 · ${relicCost}G`;
-    shopRelicButton.disabled = gold < relicCost || ownedRelics.length >= relics.length;
   }
 
 
@@ -1399,65 +1474,55 @@ function updateShopUI() {
   cards.forEach((card, index) => {
     const product = currentShopProducts[index];
 
-    const purchased = shopProductPurchaseCounts[product.id] || 0;
-    const limitReached = purchased >= product.limit;
-    const fullHealth = product.id === "heal" && player.hp >= player.maxHp;
-
-    // 골드 부족, 상품별 구매 제한, 체력 가득 참이면 비활성화
-    if (limitReached || fullHealth || gold < getShopPrice(product) || shopPurchaseCount >= 3) {
-      card.classList.add("disabled");
-    } else {
-      card.classList.remove("disabled");
-    }
-
-    // 체력 회복 상품에는 구매 횟수/무제한 문구를 표시하지 않음
-    let countLabel = card.querySelector(".shop-item-count");
-    if (product.id === "heal") {
-      if (countLabel) countLabel.remove();
-    } else {
-      const remainingLabel = `구매: ${purchased}/${product.limit}회`;
-      if (!countLabel) {
-        countLabel = document.createElement("div");
-        countLabel.className = "shop-item-count";
-        card.appendChild(countLabel);
-      }
-      countLabel.textContent = remainingLabel;
-    }
+    const alreadyOwned = ownedRelics.some((owned) => owned.id === product.id);
+    if (alreadyOwned || gold < getShopPrice(product)) card.classList.add("disabled");
+    else card.classList.remove("disabled");
+    const countLabel = card.querySelector(".shop-item-count");
+    if (countLabel) countLabel.remove();
   });
 }
 
 // 상점 서비스: 골드가 쌓이기만 하지 않도록 재고와 유물에 소비처를 추가합니다.
 function rerollShopStock() {
+  if (!getAvailableShopRelics().length) { shopMessage.textContent = "새로 입고할 유물이 없습니다. 능력치 강화를 이용하세요."; return; }
   const cost = 45 + floor * 5 + shopRerollCount * 35;
   if (gold < cost) { shopMessage.textContent = `새로고침에는 골드 ${cost}이 필요합니다.`; return; }
   gold -= cost;
   shopRerollCount++;
-  const randomProducts = shuffleList(shopProducts.filter((product) => product.id !== "heal" && (shopProductPurchaseCounts[product.id] || 0) < product.limit)).slice(0, 3);
-  currentShopProducts = [shopProducts.find((product) => product.id === "heal"), ...randomProducts];
+  currentShopProducts = getAvailableShopRelics().slice(0, 4);
   createShopItems();
-  shopMessage.textContent = `재고를 새로고침했습니다. 골드 ${cost} 사용`;
+  shopMessage.textContent = `유물 재고를 새로고침했습니다. 골드 ${cost} 사용`;
   updateShopUI();
+  renderShopUpgrades();
 }
 
-function buyShopRelic() {
-  const cost = 160 + floor * 12;
-  if (gold < cost) { shopMessage.textContent = `유물 감정에는 골드 ${cost}이 필요합니다.`; return; }
-  const unowned = relics.filter((relic) => !ownedRelics.some((owned) => owned.id === relic.id));
-  if (!unowned.length) { shopMessage.textContent = "이미 모든 유물을 보유하고 있습니다."; return; }
-  gold -= cost;
-  const relic = unowned[Math.floor(Math.random() * unowned.length)];
-  relic.apply();
-  ownedRelics.push(relic);
-  markRelicDiscovered(relic.id);
-  activateRelicSynergies();
-  updateRelicInventory();
-  shopMessage.textContent = `유물 감정 완료: ${relic.name} 획득 (골드 ${cost})`;
-  updateUI();
-  updateShopUI();
+function renderShopUpgrades() {
+  const services = document.querySelector(".shop-services");
+  if (!services) return;
+  let upgrades = document.getElementById("shopUpgrades");
+  if (!upgrades) { upgrades = document.createElement("div"); upgrades.id = "shopUpgrades"; upgrades.className = "shop-upgrades"; services.insertAdjacentElement("afterend", upgrades); }
+  const options = [
+    { label: "공격력 +3", cost: 85 + floor * 5, apply: () => { player.damage += 3; } },
+    { label: "최대 체력 +12", cost: 95 + floor * 5, apply: () => { player.maxHp += 12; player.hp = Math.min(player.maxHp, player.hp + 12); } },
+    { label: "방어력 +1", cost: 110 + floor * 5, apply: () => { player.defense += 1; } },
+    { label: "체력 30% 회복", cost: 65 + floor * 4, apply: () => { player.hp = Math.min(player.maxHp, player.hp + Math.ceil(player.maxHp * .3)); } }
+  ];
+  upgrades.innerHTML = "";
+  options.forEach(option => {
+    const button = document.createElement("button");
+    button.type = "button"; button.textContent = `${option.label} · ${option.cost}G`;
+    button.disabled = gold < option.cost;
+    button.addEventListener("click", () => {
+      if (gold < option.cost) return;
+      gold -= option.cost; option.apply(); updateUI(); updateShopUI(); renderShopUpgrades();
+      shopMessage.textContent = `${option.label} 강화 완료`;
+    });
+    upgrades.appendChild(button);
+  });
 }
 
 if (shopRerollButton) shopRerollButton.addEventListener("click", rerollShopStock);
-if (shopRelicButton) shopRelicButton.addEventListener("click", buyShopRelic);
+if (shopRelicButton) shopRelicButton.style.display = "none";
 
 // ========================================
 // 상점 → 다음 층
@@ -1483,6 +1548,7 @@ nextFloorButton.addEventListener("click", function () {
 
 function gameLoop() {
   update();
+  if (gameRunning && !gamePaused && !runRecorded && ++autosaveFrameCounter >= 600) { autosaveFrameCounter = 0; saveActiveRun(); }
 
   draw();
 

@@ -1,20 +1,1658 @@
-:root{--bg:#0b0812;--panel:#171020;--panel2:#21152d;--line:#765b8e;--line2:#b28cc5;--gold:#f2c96b;--muted:#a99ab7;--text:#f7eefb;--purple:#b875ff;--pink:#ff6696;--green:#82d6a5;}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:'Gowun Dodum','Malgun Gothic',sans-serif}body{min-height:100vh;display:flex;align-items:center;justify-content:center;overflow-x:hidden;background:radial-gradient(ellipse at 50% 44%,#281736 0%,#110c1b 53%,#08060d 100%);}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.16) 3px 4px),radial-gradient(ellipse at center,transparent 36%,#030207 100%);z-index:0}
-button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2px solid #f3cbff;outline-offset:3px}.app-shell{position:relative;z-index:1;width:min(98vw,1740px);height:min(96vh,980px);min-height:680px;display:grid;grid-template-columns:238px minmax(520px,1fr) 284px;gap:12px;padding:12px;background:linear-gradient(145deg,rgba(38,24,51,.88),rgba(10,7,16,.94));border:1px solid #59416e;box-shadow:0 0 0 3px rgba(5,3,9,.9),0 18px 90px rgba(0,0,0,.65),inset 0 0 45px rgba(173,105,255,.06);}
-.left-rail,.right-rail{min-width:0;display:flex;flex-direction:column;gap:12px}.panel{position:relative;background:linear-gradient(155deg,rgba(35,25,48,.97),rgba(17,12,26,.98));border:1px solid var(--line);box-shadow:inset 0 0 0 2px rgba(9,6,15,.8),inset 0 0 22px rgba(180,115,225,.04),0 8px 22px rgba(0,0,0,.2);padding:13px 14px}.panel:before{content:"";position:absolute;inset:4px;border:1px solid rgba(194,153,216,.15);pointer-events:none}.hero-panel{padding:13px 14px 15px}.hero-topline{display:flex;justify-content:space-between;align-items:center;color:#b7a1c8;font-size:9px;letter-spacing:1.6px;margin-bottom:10px}.live-dot,.run-pulse{width:7px;height:7px;border-radius:50%;background:#7fe3b0;box-shadow:0 0 9px #7fe3b0}.hero-identity{display:flex;align-items:center;gap:12px}.portrait-frame{width:74px;height:74px;flex:0 0 74px;background:#110c19;border:2px solid #b98acb;box-shadow:0 0 0 3px #2a1b37,0 0 18px rgba(190,105,255,.3);overflow:hidden}.portrait-frame img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}.hero-name-wrap{display:flex;flex-direction:column;gap:7px;min-width:0}.hero-name-wrap strong{font-family:'Nanum Myeongjo',serif;font-size:16px;line-height:1.3;color:#fff0ff}.hero-name-wrap span{font-size:14px;color:var(--gold)}.heart-row{display:flex;gap:4px;margin:12px 0 8px;min-height:17px;font-size:15px;letter-spacing:1px}.heart-on{color:#ff6487;text-shadow:0 0 8px rgba(255,70,120,.7)}.heart-off{color:#51425e}.meter-label{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#bcaec8;letter-spacing:.9px;margin:5px 0}.meter-label strong{font-size:11px;color:#fff}.meter{width:100%;height:11px;background:#090710;border:1px solid #684b7d;position:relative;overflow:hidden;box-shadow:inset 0 2px 4px #000}.meter>div{height:100%;width:100%;transition:width .18s ease}.hp-meter>div{background:linear-gradient(90deg,#a92f62,#fa6489);box-shadow:0 0 12px #ef4f84}.xp-meter{height:7px}.xp-meter>div{background:linear-gradient(90deg,#7040c7,#c08cff);box-shadow:0 0 9px #a66dff}.xp-label{margin-top:10px}.panel-heading{display:flex;align-items:center;gap:7px;margin-bottom:10px}.heading-mark{color:var(--gold);font-size:16px}.panel-heading h2{font-family:'Nanum Myeongjo',serif;font-size:15px;margin:0;font-weight:800;color:#f8eafa;white-space:nowrap}.panel-subtitle{font-size:9px;letter-spacing:1px;color:#9b84ad;margin-left:auto}.stats-panel{padding:13px 14px 11px}.stat-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(159,123,180,.16);font-size:12px;color:#d8cce1}.stat-row:last-child{border-bottom:0}.stat-row span{display:flex;align-items:center;gap:8px}.stat-row i{font-style:normal;width:17px;text-align:center;color:#c59bff;font-size:14px}.stat-row strong{font-size:12px;color:#f5e7ff;font-variant-numeric:tabular-nums}.stat-row:nth-child(2) strong,.stat-row:nth-child(4) strong{color:#f7c875}.relic-panel{flex:1;min-height:155px;overflow:hidden}.relic-panel #relicInventory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:230px;overflow:auto;padding:2px}.relic-empty{grid-column:1/-1;color:#897b96;font-size:11px;text-align:center;padding:20px 4px}.relic-inventory-item{position:relative;min-width:0;height:52px;background:linear-gradient(145deg,#2c1e3d,#150f20);border:1px solid #705285;display:flex;align-items:center;justify-content:center;overflow:hidden}.relic-inventory-item img{width:46px;height:46px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 4px rgba(181,119,255,.25))}.relic-inventory-item span:not(:first-child){display:none}.relic-inventory-icon{font-size:24px}.relic-synergy-item{grid-column:1/-1;color:#f6ce75;font-size:10px;padding:5px 7px;background:rgba(151,104,38,.12);border:1px solid rgba(224,177,85,.25)}.left-footnote,.right-footer{font-size:9px;letter-spacing:.4px;color:#82728f;text-align:center;padding:3px}.left-footnote span{color:var(--gold)}
-.center-stage{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;gap:9px}.stage-header{height:63px;flex:0 0 63px;display:flex;align-items:center;justify-content:space-between;padding:8px 16px;background:linear-gradient(90deg,rgba(40,27,54,.98),rgba(20,14,30,.94));border:1px solid #745787;box-shadow:inset 0 0 0 2px #100a18}.brand-lockup{display:flex;align-items:center;gap:10px}.brand-emblem{font-size:30px;color:var(--gold);text-shadow:0 0 12px rgba(245,198,92,.4)}.brand-lockup strong{font-family:'Nanum Myeongjo',serif;letter-spacing:1.3px;font-size:17px}.brand-lockup em{font-style:normal;color:var(--gold)}.brand-lockup small{display:block;color:#917ba3;font-size:8px;letter-spacing:2px;margin-top:2px}.top-info{display:flex;align-items:center;gap:15px;font-size:12px;color:#e8d9ef}.top-info span{white-space:nowrap}.top-info #floor{font-size:14px;color:#fff1c4;font-weight:bold}.top-info #gold{color:#ffd46f;font-weight:bold}.top-info #kills{color:#dbb4fa}.biome-name{color:#bda6d1;font-size:11px}
-.arena-frame{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#110b19;border:2px solid #816292;box-shadow:inset 0 0 0 3px #0a0710,0 0 24px rgba(151,82,201,.12)}.arena-frame:before{content:"";position:absolute;inset:6px;border:1px solid rgba(207,169,226,.17);pointer-events:none;z-index:2}.arena-corner{position:absolute;width:12px;height:12px;border:2px solid #d4a9e5;z-index:3}.corner-tl{top:2px;left:2px;border-right:0;border-bottom:0}.corner-tr{top:2px;right:2px;border-left:0;border-bottom:0}.corner-bl{bottom:2px;left:2px;border-right:0;border-top:0}.corner-br{bottom:2px;right:2px;border-left:0;border-top:0}#game{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;background:#171020;image-rendering:pixelated;image-rendering:crisp-edges}#gameContainer>h1{display:none}#info{width:auto;min-width:0;flex:1;height:36px;display:flex;justify-content:flex-end;align-items:center;gap:16px;background:rgba(20,13,30,.7);border:1px solid rgba(122,89,146,.55);border-radius:2px;padding:5px 14px;font-size:12px;color:#dbcce7}.floor-countdown{display:none;position:absolute;z-index:9;top:16px;left:50%;transform:translateX(-50%);width:min(370px,80%);padding:10px 14px;background:rgba(17,10,24,.94);border:1px solid #b78bce;box-shadow:0 0 20px rgba(188,112,255,.25)}.countdown-message{display:flex;justify-content:space-between;font-size:12px}.countdown-message strong{font-size:17px;color:var(--gold)}.countdown-bar{height:5px;background:#0b0710;margin-top:8px}.countdown-progress{height:100%;width:100%;background:#b67cff}.stage-footer{min-height:56px;display:grid;grid-template-columns:auto minmax(120px,1fr) auto;align-items:center;gap:12px}.control-hint{display:flex;align-items:center;gap:4px;color:#a996b6;font-size:10px;white-space:nowrap}.keycap{min-width:18px;height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px;background:#281b36;border:1px solid #82649b;box-shadow:0 2px 0 #09060f;color:#f5e7ff;font-weight:bold;font-size:10px}.keycap.wide{padding:0 8px}.control-hint>span:not(.keycap){margin-left:3px}.control-hint i{height:17px;width:1px;background:#5f496e;margin:0 5px}.message-ribbon{min-width:0;text-align:center;padding:10px 12px;background:linear-gradient(90deg,rgba(34,21,45,.3),rgba(51,33,65,.9),rgba(34,21,45,.3));border-top:1px solid #8e6ca4;border-bottom:1px solid #8e6ca4;color:#e5d8eb;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.run-badge{display:flex;align-items:center;gap:7px;color:#a7d9bb;font-size:9px;white-space:nowrap}.run-pulse{width:6px;height:6px}
-.right-rail{gap:12px}.depth-panel{padding:14px 13px 10px}.depth-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.depth-heading strong{display:block;font-family:'Nanum Myeongjo',serif;font-size:16px;margin-top:3px}.map-floor{font-size:12px;color:var(--gold);padding:4px 8px;border:1px solid #735a89;background:#21162f}.mini-map{padding:7px 8px 5px;background:#100b18;border:1px solid #5e486d;box-shadow:inset 0 0 18px rgba(177,126,216,.08)}.mini-map svg{display:block;width:100%;height:auto;max-height:125px}.map-legend{display:flex;justify-content:space-between;font-size:9px;color:#9c8ba7;margin-top:3px}.map-legend span{display:flex;align-items:center;gap:5px}.legend-room,.legend-player{width:7px;height:7px;display:inline-block;background:#80658f}.legend-player{background:#ff6385;transform:rotate(45deg)}.pause-card{padding:13px}.pause-card-title{display:flex;align-items:center;justify-content:space-between;color:var(--gold);font-size:13px;margin-bottom:10px}.pause-card-title strong{font-family:'Nanum Myeongjo',serif;font-size:17px;color:#f6e9fb}.pause-idle p{font-size:10px;color:#a99bb4;text-align:center;margin:0 0 10px}.menu-action{width:100%;height:39px;margin:4px 0;padding:0 12px;display:flex;align-items:center;gap:10px;text-align:left;background:linear-gradient(180deg,#21162e,#160f20);border:1px solid #806393;box-shadow:inset 0 0 0 2px rgba(0,0,0,.28);font-size:12px;color:#ebdff1;transition:.15s}.menu-action b{width:23px;text-align:center;font-size:15px;color:#d8b2ef}.menu-action:hover{border-color:#d3a5f3;background:#352044;transform:translateY(-1px)}.primary-action{border-color:#b57bea;background:linear-gradient(90deg,#4a2870,#251635);box-shadow:inset 0 0 12px rgba(188,111,255,.15)}.pause-overlay{position:static;inset:auto;display:none;align-items:stretch;justify-content:center;background:transparent;width:100%;height:auto;z-index:1}.pause-panel-inner{width:100%;text-align:center}.pause-title{font-family:'Nanum Myeongjo',serif;color:#f2d7ff;font-size:18px;margin:0 0 8px}.sound-control{display:none;margin-top:8px;padding:9px;background:#100b18;border:1px solid #6e527f;text-align:left;font-size:10px;color:#cfc0d7}.sound-control.show{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}.sound-control input{grid-column:1/-1;width:100%;accent-color:#bd7df5}.sound-control span{color:var(--gold)}.supply-panel{flex:1;min-height:170px}.supply-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.supply-item{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px 7px;background:linear-gradient(145deg,#2b1d3b,#15101f);border:1px solid #624a75;text-align:center}.supply-icon{font-size:23px;height:28px;line-height:28px;text-shadow:0 0 12px currentColor}.supply-icon.flame{color:#ff855f}.supply-icon.crystal{color:#81cbff}.supply-icon.book{color:#d5a1ff}.supply-icon.potion{color:#8de1b4}.supply-item strong{font-size:10px;color:#eadff0}.supply-item small{font-size:9px;color:#95849f}.supply-note{margin-top:10px;padding-top:8px;border-top:1px solid rgba(154,116,177,.22);font-size:9px;color:#9988a5;text-align:center}.right-footer{display:flex;justify-content:space-between;padding:2px 5px}
-/* Modal systems */
-.screen-overlay{position:fixed;inset:0;z-index:100;background:rgba(5,3,9,.88);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:18px}.screen-box{position:relative;width:min(760px,94vw);max-height:90vh;overflow:auto;padding:30px;background:linear-gradient(145deg,#241732,#110c1a);border:2px solid #a17abb;box-shadow:0 0 0 5px rgba(13,8,20,.9),0 0 55px rgba(157,96,208,.2);text-align:center}.screen-box:before{content:"";position:absolute;inset:7px;border:1px solid rgba(222,190,238,.22);pointer-events:none}.screen-box h1{font-family:'Nanum Myeongjo',serif;font-size:30px;letter-spacing:2px;margin:3px 0 8px;color:#f6e8ff;text-shadow:0 0 18px rgba(190,133,255,.4)}.screen-box h1 em{font-style:normal;color:var(--gold)}.screen-box>p{color:#bba9c8;font-size:13px}.title-rune{font-size:24px;color:var(--gold);text-shadow:0 0 15px #e7b65a}.menu-kicker,.modal-kicker{font-size:9px;letter-spacing:2.4px;color:#bd9bdb}.menu-section-title{margin:22px 0 11px;color:#d7b8f1;font-size:11px;letter-spacing:2px}.character-selection{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.character-card{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;background:#171020;border:1px solid #624975;color:#eee;transition:.15s}.character-card:hover,.character-card.selected{border-color:#dcadfa;background:#2c1c3b;box-shadow:0 0 16px rgba(190,122,255,.19)}.character-card.locked{opacity:.45;cursor:not-allowed}.character-portrait{width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:#0d0914;border:1px solid #80618f;overflow:hidden}.character-portrait img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}.character-name{font-size:11px;font-weight:bold}.character-unlock{font-size:9px;color:#a995b7}.selected-character-info{min-height:23px!important;font-size:11px!important;color:#d7c7e1!important}.main-menu-actions{display:flex;justify-content:center;gap:9px;margin-top:15px}.main-menu-actions button,.screen-box>button{padding:10px 18px;background:linear-gradient(180deg,#70429b,#3b2356);border:1px solid #c39ae0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);font-size:12px}.main-menu-actions button:first-child{background:linear-gradient(180deg,#a46e35,#64401f);border-color:#edc277;color:#fff4df}.secondary-menu-button{background:#20172a!important;border-color:#705880!important}.screen-hint{font-size:10px!important;color:#84758f!important;margin:10px 0 0}.meta-box,.codex-box{width:min(900px,95vw)}.meta-summary{display:flex;justify-content:center;gap:12px;margin:20px 0}.meta-summary>div{min-width:130px;padding:14px;background:#171020;border:1px solid #765a8a;display:flex;flex-direction:column}.meta-summary strong{font-size:23px;color:var(--gold)}.meta-summary span{font-size:10px;color:#a995b7}.meta-upgrades{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}.meta-upgrade-card,.meta-unlock-row{display:flex;align-items:center;gap:10px;background:#181020;border:1px solid #574267;padding:10px}.meta-upgrade-icon{font-size:22px}.meta-upgrade-copy{flex:1;display:flex;flex-direction:column;font-size:11px}.meta-upgrade-copy span,.meta-unlock-row span:last-child{font-size:9px;color:#a995b7}.meta-upgrade-card button{font-size:10px;padding:7px;background:#5b367c;border:1px solid #9875b2}.meta-upgrade-card button:disabled{opacity:.4}.meta-unlocks{text-align:left;margin:14px 0}.meta-unlocks h3,.codex-section h3{font-family:'Nanum Myeongjo',serif;color:var(--gold)}.meta-unlock-row{justify-content:space-between;font-size:11px;padding:8px 10px}.codex-content{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}.codex-section{padding:10px;background:#171020;border:1px solid #5e4771}.codex-section h3{margin:0 0 8px;font-size:14px}.codex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.codex-entry{min-height:52px;padding:5px;background:#241932;border:1px solid #604977;display:flex;flex-direction:column;align-items:center;text-align:center}.codex-entry span{font-size:17px}.codex-entry strong{font-size:9px}.codex-entry small{font-size:8px;color:#aa98b8}.codex-entry.unknown{opacity:.4;filter:grayscale(1)}
-/* In-game overlays */
-.ability-overlay,.event-overlay,.shop-overlay{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(7,4,12,.82);backdrop-filter:blur(4px)}.ability-box,.event-box,.shop-box{width:min(700px,96%);padding:22px;background:linear-gradient(145deg,#2a1a39,#120c1b);border:2px solid #a77ac1;box-shadow:0 0 0 4px rgba(9,5,14,.85),0 0 32px rgba(178,106,235,.24);text-align:center}.ability-box h2,.event-box h2,.shop-box h2{font-family:'Nanum Myeongjo',serif;font-size:23px;color:#f4e5ff;margin:6px 0}.ability-box>p,.event-box>p{font-size:11px;color:#bcaac8;margin:5px 0 16px}.ability-choices,.event-choices{display:flex;justify-content:center;gap:10px}.ability-card{flex:1;max-width:190px;min-height:185px;padding:14px 10px;background:linear-gradient(145deg,#281a37,#15101f);border:1px solid #715487;color:white;cursor:pointer;transition:.15s}.ability-card:hover{transform:translateY(-5px);border-color:#e2b5ff;box-shadow:0 0 18px rgba(185,110,240,.25)}.relic-card-image{width:76px;height:76px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 0 8px rgba(190,118,255,.25))}.ability-icon{font-size:42px}.relic-rarity{font-size:9px;color:var(--gold);margin:4px 0}.ability-name{font-size:14px;font-weight:bold;margin:7px 0}.ability-description{font-size:10px;color:#b9a9c5;line-height:1.5}.event-choice{flex:1;padding:13px;background:#20152c;border:1px solid #775a8d;cursor:pointer}.event-choice:hover{border-color:#e1b2ff}.event-crest{color:var(--gold);font-size:20px}.shop-box{width:min(790px,96%);padding:17px 20px}.merchant-header{display:flex;align-items:center;gap:16px;padding:7px 12px 14px;border-bottom:1px solid rgba(183,142,209,.3);text-align:left}.merchant-art{position:relative;width:104px;height:102px;flex:0 0 104px;background:radial-gradient(ellipse at 50% 75%,#734c80,#22142e 65%,transparent 66%);display:flex;align-items:center;justify-content:center}.merchant-art:before{content:"";position:absolute;width:72px;height:78px;top:10px;border-radius:42% 42% 24% 24%;background:linear-gradient(120deg,#34243c,#0b0910 68%);border:2px solid #65506d;clip-path:polygon(50% 0,100% 24%,86% 100%,14% 100%,0 24%)}.merchant-eye{position:absolute;z-index:1;width:7px;height:7px;border-radius:50%;background:#ff456f;box-shadow:0 0 12px #ff1e55;top:47px}.left-eye{left:40px}.right-eye{right:38px}.merchant-lantern{position:absolute;z-index:2;right:3px;bottom:9px;color:#ffd68d;font-size:25px;text-shadow:0 0 15px #ffb14b}.merchant-copy h2{font-size:22px;text-align:left;margin:3px 0;color:#f3d17e}.merchant-copy p{font-size:12px;line-height:1.5;color:#d6c8df;margin:5px 0}.shop-status{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;color:#f1c96e;font-size:12px}.shop-limit-note{font-size:9px;color:#9f8ba9}.shop-items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.shop-item{min-width:0;padding:12px 8px 10px;background:linear-gradient(150deg,#241730,#130e1c);border:1px solid #705587;cursor:pointer;transition:.15s}.shop-item:hover{transform:translateY(-3px);border-color:#d7a5f2;background:#32203f}.shop-item.disabled{opacity:.4;filter:grayscale(.55);cursor:not-allowed}.shop-item-icon{height:42px;font-size:30px;color:#d9b6ff;text-shadow:0 0 12px currentColor}.shop-item-name{font-size:11px;font-weight:bold;min-height:20px}.shop-item-description{min-height:34px;font-size:9px;color:#a997b5;line-height:1.35}.shop-item-price{font-size:10px;color:#f4cb72;margin-top:5px}.shop-item-count{font-size:9px;color:#d5a2e7}.shop-services{display:flex;justify-content:center;gap:8px;margin-top:10px}.shop-services button{padding:7px 12px;font-size:10px;background:#241730;border:1px solid #765a8b}.shop-services button:disabled{opacity:.35}.shop-message{min-height:15px;margin:5px 0;color:#f1cc83;font-size:10px}.next-floor-button{width:100%;padding:10px;background:linear-gradient(90deg,#56316f,#8451a3);border:1px solid #d0a2e9;font-size:12px}.next-floor-button span{float:right}.game-over-box button{margin:5px}
-@media(max-width:1250px){.app-shell{grid-template-columns:205px minmax(460px,1fr) 245px;gap:8px;padding:8px}.stat-row{font-size:11px}.brand-lockup strong{font-size:14px}.top-info{gap:9px;font-size:10px}.supply-item{padding:7px 3px}}
-@media(max-width:950px){body{align-items:flex-start}.app-shell{width:100%;height:auto;min-height:100vh;grid-template-columns:190px minmax(0,1fr);grid-template-areas:'left center' 'right center';align-items:start}.left-rail{grid-area:left}.center-stage{grid-area:center;min-height:650px}.right-rail{grid-area:right}.right-rail .supply-panel,.right-footer{display:none}.arena-frame{min-height:450px}.stage-footer{grid-template-columns:1fr}.control-hint,.run-badge{display:none}}
-@media(max-width:680px){.app-shell{display:flex;flex-direction:column;padding:8px}.center-stage{order:1;min-height:0}.left-rail{order:2}.right-rail{order:3}.arena-frame{min-height:300px}.stage-header{height:auto;flex-basis:auto;flex-wrap:wrap;gap:8px}.top-info{width:100%;justify-content:space-between}.stage-footer{display:block}.message-ribbon{margin:7px 0}.stats-panel{display:none}.relic-panel{min-height:120px}.right-rail{display:grid;grid-template-columns:1fr 1fr}.supply-panel{display:none}.character-selection{grid-template-columns:repeat(2,1fr)}.main-menu-actions{flex-wrap:wrap}.meta-upgrades,.codex-content{grid-template-columns:1fr}.shop-items{grid-template-columns:repeat(2,1fr)}.merchant-header{gap:7px}.merchant-art{width:75px;flex-basis:75px}.ability-choices,.event-choices{flex-direction:column}.ability-card{max-width:none;min-height:120px}}
+@import url('https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css');
 
-.event-card{flex:1;min-width:0;padding:14px 10px;background:linear-gradient(145deg,#281a37,#15101f);border:1px solid #765887;color:#f2e5f8;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:.15s}.event-card:hover{border-color:#d8a9f4;transform:translateY(-3px)}.event-card strong{font-size:13px;color:#f4d18a}.event-card span{font-size:10px;line-height:1.45;color:#bbaac7}.event-action-secondary{background:#17111f}
+:root {
+  --bg: #0b0812;
+  --panel: #171020;
+  --panel2: #21152d;
+  --line: #765b8e;
+  --line2: #b28cc5;
+  --gold: #f2c96b;
+  --muted: #a99ab7;
+  --text: #f7eefb;
+  --purple: #b875ff;
+  --pink: #ff6696;
+  --green: #82d6a5;
+}
+
+* {
+  box-sizing: border-box
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Galmuri11', 'Gowun Dodum', 'Malgun Gothic', sans-serif
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+  background: radial-gradient(ellipse at 50% 44%, #281736 0%, #110c1b 53%, #08060d 100%);
+}
+
+body:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .22;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(0, 0, 0, .16) 3px 4px), radial-gradient(ellipse at center, transparent 36%, #030207 100%);
+  z-index: 0
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer
+}
+
+button:focus-visible {
+  outline: 2px solid #f3cbff;
+  outline-offset: 3px
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  width: min(98vw, 1740px);
+  height: min(96vh, 980px);
+  min-height: 680px;
+  display: grid;
+  grid-template-columns: 238px minmax(520px, 1fr) 284px;
+  gap: 12px;
+  padding: 12px;
+  background: linear-gradient(145deg, rgba(38, 24, 51, .88), rgba(10, 7, 16, .94));
+  border: 1px solid #59416e;
+  box-shadow: 0 0 0 3px rgba(5, 3, 9, .9), 0 18px 90px rgba(0, 0, 0, .65), inset 0 0 45px rgba(173, 105, 255, .06);
+}
+
+.left-rail,
+.right-rail {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px
+}
+
+.panel {
+  position: relative;
+  background: linear-gradient(155deg, rgba(35, 25, 48, .97), rgba(17, 12, 26, .98));
+  border: 1px solid var(--line);
+  box-shadow: inset 0 0 0 2px rgba(9, 6, 15, .8), inset 0 0 22px rgba(180, 115, 225, .04), 0 8px 22px rgba(0, 0, 0, .2);
+  padding: 13px 14px
+}
+
+.panel:before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(194, 153, 216, .15);
+  pointer-events: none
+}
+
+.hero-panel {
+  padding: 13px 14px 15px
+}
+
+.hero-topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #b7a1c8;
+  font-size: 9px;
+  letter-spacing: 1.6px;
+  margin-bottom: 10px
+}
+
+.live-dot,
+.run-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #7fe3b0;
+  box-shadow: 0 0 9px #7fe3b0
+}
+
+.hero-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px
+}
+
+.portrait-frame {
+  width: 74px;
+  height: 74px;
+  flex: 0 0 74px;
+  background: #110c19;
+  border: 2px solid #b98acb;
+  box-shadow: 0 0 0 3px #2a1b37, 0 0 18px rgba(190, 105, 255, .3);
+  overflow: hidden
+}
+
+.portrait-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated
+}
+
+.hero-name-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0
+}
+
+.hero-name-wrap strong {
+  font-family: 'Nanum Myeongjo', serif;
+  font-size: 16px;
+  line-height: 1.3;
+  color: #fff0ff
+}
+
+.hero-name-wrap span {
+  font-size: 14px;
+  color: var(--gold)
+}
+
+.meter-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  color: #bcaec8;
+  letter-spacing: .9px;
+  margin: 5px 0
+}
+
+.meter-label strong {
+  font-size: 11px;
+  color: #fff
+}
+
+.meter {
+  width: 100%;
+  height: 11px;
+  background: #090710;
+  border: 1px solid #684b7d;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px #000
+}
+
+.meter>div {
+  height: 100%;
+  width: 100%;
+  transition: width .18s ease
+}
+
+.hp-meter>div {
+  background: linear-gradient(90deg, #a92f62, #fa6489);
+  box-shadow: 0 0 12px #ef4f84
+}
+
+.xp-meter {
+  height: 7px
+}
+
+.xp-meter>div {
+  background: linear-gradient(90deg, #7040c7, #c08cff);
+  box-shadow: 0 0 9px #a66dff
+}
+
+.xp-label {
+  margin-top: 10px
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px
+}
+
+.heading-mark {
+  color: var(--gold);
+  font-size: 16px
+}
+
+.panel-heading h2 {
+  font-family: 'Nanum Myeongjo', serif;
+  font-size: 15px;
+  margin: 0;
+  font-weight: 800;
+  color: #f8eafa;
+  white-space: nowrap
+}
+
+.panel-subtitle {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #9b84ad;
+  margin-left: auto
+}
+
+.stats-panel {
+  padding: 13px 14px 11px
+}
+
+.stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(159, 123, 180, .16);
+  font-size: 12px;
+  color: #d8cce1
+}
+
+.stat-row:last-child {
+  border-bottom: 0
+}
+
+.stat-row span {
+  display: flex;
+  align-items: center;
+  gap: 8px
+}
+
+.stat-row i {
+  font-style: normal;
+  width: 17px;
+  text-align: center;
+  color: #c59bff;
+  font-size: 14px
+}
+
+.stat-row strong {
+  font-size: 12px;
+  color: #f5e7ff;
+  font-variant-numeric: tabular-nums
+}
+
+.stat-row:nth-child(2) strong,
+.stat-row:nth-child(4) strong {
+  color: #f7c875
+}
+
+.relic-panel {
+  flex: 1;
+  min-height: 155px;
+  overflow: hidden
+}
+
+.relic-panel #relicInventory {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 230px;
+  overflow: auto;
+  padding: 2px
+}
+
+.relic-empty {
+  grid-column: 1/-1;
+  color: #897b96;
+  font-size: 11px;
+  text-align: center;
+  padding: 20px 4px
+}
+
+.relic-inventory-item {
+  position: relative;
+  min-width: 0;
+  height: 52px;
+  background: linear-gradient(145deg, #2c1e3d, #150f20);
+  border: 1px solid #705285;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden
+}
+
+.relic-inventory-item img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 4px rgba(181, 119, 255, .25))
+}
+
+.relic-inventory-item span:not(:first-child) {
+  display: none
+}
+
+.relic-inventory-icon {
+  font-size: 24px
+}
+
+.relic-synergy-item {
+  grid-column: 1/-1;
+  color: #f6ce75;
+  font-size: 10px;
+  padding: 5px 7px;
+  background: rgba(151, 104, 38, .12);
+  border: 1px solid rgba(224, 177, 85, .25)
+}
+
+.left-footnote,
+.right-footer {
+  font-size: 9px;
+  letter-spacing: .4px;
+  color: #82728f;
+  text-align: center;
+  padding: 3px
+}
+
+.left-footnote span {
+  color: var(--gold)
+}
+
+.center-stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px
+}
+
+.stage-header {
+  height: 63px;
+  flex: 0 0 63px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: linear-gradient(90deg, rgba(40, 27, 54, .98), rgba(20, 14, 30, .94));
+  border: 1px solid #745787;
+  box-shadow: inset 0 0 0 2px #100a18
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px
+}
+
+.brand-emblem {
+  font-size: 30px;
+  color: var(--gold);
+  text-shadow: 0 0 12px rgba(245, 198, 92, .4)
+}
+
+.brand-lockup strong {
+  font-family: 'Nanum Myeongjo', serif;
+  letter-spacing: 1.3px;
+  font-size: 17px
+}
+
+.brand-lockup em {
+  font-style: normal;
+  color: var(--gold)
+}
+
+.brand-lockup small {
+  display: block;
+  color: #917ba3;
+  font-size: 8px;
+  letter-spacing: 2px;
+  margin-top: 2px
+}
+
+.top-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 12px;
+  color: #e8d9ef
+}
+
+.top-info span {
+  white-space: nowrap
+}
+
+.top-info #floor {
+  font-size: 14px;
+  color: #fff1c4;
+  font-weight: bold
+}
+
+.top-info #gold {
+  color: #ffd46f;
+  font-weight: bold
+}
+
+.top-info #kills {
+  color: #dbb4fa
+}
+
+.biome-name {
+  color: #bda6d1;
+  font-size: 11px
+}
+
+.arena-frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #110b19;
+  border: 2px solid #816292;
+  box-shadow: inset 0 0 0 3px #0a0710, 0 0 24px rgba(151, 82, 201, .12)
+}
+
+.arena-frame:before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(207, 169, 226, .17);
+  pointer-events: none;
+  z-index: 2
+}
+
+.arena-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #d4a9e5;
+  z-index: 3
+}
+
+.corner-tl {
+  top: 2px;
+  left: 2px;
+  border-right: 0;
+  border-bottom: 0
+}
+
+.corner-tr {
+  top: 2px;
+  right: 2px;
+  border-left: 0;
+  border-bottom: 0
+}
+
+.corner-bl {
+  bottom: 2px;
+  left: 2px;
+  border-right: 0;
+  border-top: 0
+}
+
+.corner-br {
+  bottom: 2px;
+  right: 2px;
+  border-left: 0;
+  border-top: 0
+}
+
+#game {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: #171020;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges
+}
+
+#gameContainer>h1 {
+  display: none
+}
+
+#info {
+  width: auto;
+  min-width: 0;
+  flex: 1;
+  height: 36px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+  background: rgba(20, 13, 30, .7);
+  border: 1px solid rgba(122, 89, 146, .55);
+  border-radius: 2px;
+  padding: 5px 14px;
+  font-size: 12px;
+  color: #dbcce7
+}
+
+.floor-countdown {
+  display: none;
+  position: absolute;
+  z-index: 9;
+  top: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(370px, 80%);
+  padding: 10px 14px;
+  background: rgba(17, 10, 24, .94);
+  border: 1px solid #b78bce;
+  box-shadow: 0 0 20px rgba(188, 112, 255, .25)
+}
+
+.countdown-message {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px
+}
+
+.countdown-message strong {
+  font-size: 17px;
+  color: var(--gold)
+}
+
+.countdown-bar {
+  height: 5px;
+  background: #0b0710;
+  margin-top: 8px
+}
+
+.countdown-progress {
+  height: 100%;
+  width: 100%;
+  background: #b67cff
+}
+
+.stage-footer {
+  min-height: 56px;
+  display: grid;
+  grid-template-columns: auto minmax(120px, 1fr) auto;
+  align-items: center;
+  gap: 12px
+}
+
+.control-hint {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #a996b6;
+  font-size: 10px;
+  white-space: nowrap
+}
+
+.keycap {
+  min-width: 18px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  background: #281b36;
+  border: 1px solid #82649b;
+  box-shadow: 0 2px 0 #09060f;
+  color: #f5e7ff;
+  font-weight: bold;
+  font-size: 10px
+}
+
+.keycap.wide {
+  padding: 0 8px
+}
+
+.control-hint>span:not(.keycap) {
+  margin-left: 3px
+}
+
+.control-hint i {
+  height: 17px;
+  width: 1px;
+  background: #5f496e;
+  margin: 0 5px
+}
+
+.message-ribbon {
+  min-width: 0;
+  text-align: center;
+  padding: 10px 12px;
+  background: linear-gradient(90deg, rgba(34, 21, 45, .3), rgba(51, 33, 65, .9), rgba(34, 21, 45, .3));
+  border-top: 1px solid #8e6ca4;
+  border-bottom: 1px solid #8e6ca4;
+  color: #e5d8eb;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis
+}
+
+.run-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #a7d9bb;
+  font-size: 9px;
+  white-space: nowrap
+}
+
+.run-pulse {
+  width: 6px;
+  height: 6px
+}
+
+.right-rail {
+  gap: 12px
+}
+
+.depth-panel {
+  padding: 14px 13px 10px
+}
+
+.depth-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px
+}
+
+.depth-heading strong {
+  display: block;
+  font-family: 'Nanum Myeongjo', serif;
+  font-size: 16px;
+  margin-top: 3px
+}
+
+.map-floor {
+  font-size: 12px;
+  color: var(--gold);
+  padding: 4px 8px;
+  border: 1px solid #735a89;
+  background: #21162f
+}
+
+.mini-map {
+  padding: 7px 8px 5px;
+  background: #100b18;
+  border: 1px solid #5e486d;
+  box-shadow: inset 0 0 18px rgba(177, 126, 216, .08)
+}
+
+.mini-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 125px
+}
+
+.map-legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: #9c8ba7;
+  margin-top: 3px
+}
+
+.map-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px
+}
+
+.legend-room,
+.legend-player {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+  background: #80658f
+}
+
+.legend-player {
+  background: #ff6385;
+  transform: rotate(45deg)
+}
+
+.pause-card {
+  padding: 13px
+}
+
+.pause-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--gold);
+  font-size: 13px;
+  margin-bottom: 10px
+}
+
+.pause-card-title strong {
+  font-family: 'Nanum Myeongjo', serif;
+  font-size: 17px;
+  color: #f6e9fb
+}
+
+.pause-idle p {
+  font-size: 10px;
+  color: #a99bb4;
+  text-align: center;
+  margin: 0 0 10px
+}
+
+.menu-action {
+  width: 100%;
+  height: 39px;
+  margin: 4px 0;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: linear-gradient(180deg, #21162e, #160f20);
+  border: 1px solid #806393;
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .28);
+  font-size: 12px;
+  color: #ebdff1;
+  transition: .15s
+}
+
+.menu-action b {
+  width: 23px;
+  text-align: center;
+  font-size: 15px;
+  color: #d8b2ef
+}
+
+.menu-action:hover {
+  border-color: #d3a5f3;
+  background: #352044;
+  transform: translateY(-1px)
+}
+
+.primary-action {
+  border-color: #b57bea;
+  background: linear-gradient(90deg, #4a2870, #251635);
+  box-shadow: inset 0 0 12px rgba(188, 111, 255, .15)
+}
+
+.pause-overlay {
+  position: static;
+  inset: auto;
+  display: none;
+  align-items: stretch;
+  justify-content: center;
+  background: transparent;
+  width: 100%;
+  height: auto;
+  z-index: 1
+}
+
+.pause-panel-inner {
+  width: 100%;
+  text-align: center
+}
+
+.pause-title {
+  font-family: 'Nanum Myeongjo', serif;
+  color: #f2d7ff;
+  font-size: 18px;
+  margin: 0 0 8px
+}
+
+.sound-control {
+  display: none;
+  margin-top: 8px;
+  padding: 9px;
+  background: #100b18;
+  border: 1px solid #6e527f;
+  text-align: left;
+  font-size: 10px;
+  color: #cfc0d7
+}
+
+.sound-control.show {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px
+}
+
+.sound-control input {
+  grid-column: 1/-1;
+  width: 100%;
+  accent-color: #bd7df5
+}
+
+.sound-control span {
+  color: var(--gold)
+}
+
+.right-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 5px
+}
+
+/* Modal systems */
+.screen-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(5, 3, 9, .88);
+  backdrop-filter: blur(7px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px
+}
+
+.screen-box {
+  position: relative;
+  width: min(760px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 30px;
+  background: linear-gradient(145deg, #241732, #110c1a);
+  border: 2px solid #a17abb;
+  box-shadow: 0 0 0 5px rgba(13, 8, 20, .9), 0 0 55px rgba(157, 96, 208, .2);
+  text-align: center
+}
+
+.screen-box:before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(222, 190, 238, .22);
+  pointer-events: none
+}
+
+.screen-box h1 {
+  font-family: 'Nanum Myeongjo', serif;
+  font-size: 30px;
+  letter-spacing: 2px;
+  margin: 3px 0 8px;
+  color: #f6e8ff;
+  text-shadow: 0 0 18px rgba(190, 133, 255, .4)
+}
+
+.screen-box h1 em {
+  font-style: normal;
+  color: var(--gold)
+}
+
+.screen-box>p {
+  color: #bba9c8;
+  font-size: 13px
+}
+
+.title-rune {
+  font-size: 24px;
+  color: var(--gold);
+  text-shadow: 0 0 15px #e7b65a
+}
+
+.menu-kicker,
+.modal-kicker {
+  font-size: 9px;
+  letter-spacing: 2.4px;
+  color: #bd9bdb
+}
+
+.menu-section-title {
+  margin: 22px 0 11px;
+  color: #d7b8f1;
+  font-size: 11px;
+  letter-spacing: 2px
+}
+
+.character-selection {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px
+}
+
+.character-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 6px;
+  background: #171020;
+  border: 1px solid #624975;
+  color: #eee;
+  transition: .15s
+}
+
+.character-card:hover,
+.character-card.selected {
+  border-color: #dcadfa;
+  background: #2c1c3b;
+  box-shadow: 0 0 16px rgba(190, 122, 255, .19)
+}
+
+.character-card.locked {
+  opacity: .45;
+  cursor: not-allowed
+}
+
+.character-portrait {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0d0914;
+  border: 1px solid #80618f;
+  overflow: hidden
+}
+
+.character-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated
+}
+
+.character-name {
+  font-size: 11px;
+  font-weight: bold
+}
+
+.character-unlock {
+  font-size: 9px;
+  color: #a995b7
+}
+
+.selected-character-info {
+  min-height: 23px !important;
+  font-size: 11px !important;
+  color: #d7c7e1 !important
+}
+
+.main-menu-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 15px
+}
+
+.main-menu-actions button,
+.screen-box>button {
+  padding: 10px 18px;
+  background: linear-gradient(180deg, #70429b, #3b2356);
+  border: 1px solid #c39ae0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+  font-size: 12px
+}
+
+.main-menu-actions button:first-child {
+  background: linear-gradient(180deg, #a46e35, #64401f);
+  border-color: #edc277;
+  color: #fff4df
+}
+
+.secondary-menu-button {
+  background: #20172a !important;
+  border-color: #705880 !important
+}
+
+.screen-hint {
+  font-size: 10px !important;
+  color: #84758f !important;
+  margin: 10px 0 0
+}
+
+.meta-box,
+.codex-box {
+  width: min(900px, 95vw)
+}
+
+.meta-summary {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 20px 0
+}
+
+.meta-summary>div {
+  min-width: 130px;
+  padding: 14px;
+  background: #171020;
+  border: 1px solid #765a8a;
+  display: flex;
+  flex-direction: column
+}
+
+.meta-summary strong {
+  font-size: 23px;
+  color: var(--gold)
+}
+
+.meta-summary span {
+  font-size: 10px;
+  color: #a995b7
+}
+
+.meta-upgrades {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  text-align: left
+}
+
+.meta-upgrade-card,
+.meta-unlock-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #181020;
+  border: 1px solid #574267;
+  padding: 10px
+}
+
+.meta-upgrade-icon {
+  font-size: 22px
+}
+
+.meta-upgrade-copy {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: 11px
+}
+
+.meta-upgrade-copy span,
+.meta-unlock-row span:last-child {
+  font-size: 9px;
+  color: #a995b7
+}
+
+.meta-upgrade-card button {
+  font-size: 10px;
+  padding: 7px;
+  background: #5b367c;
+  border: 1px solid #9875b2
+}
+
+.meta-upgrade-card button:disabled {
+  opacity: .4
+}
+
+.meta-unlocks {
+  text-align: left;
+  margin: 14px 0
+}
+
+.meta-unlocks h3,
+.codex-section h3 {
+  font-family: 'Nanum Myeongjo', serif;
+  color: var(--gold)
+}
+
+.meta-unlock-row {
+  justify-content: space-between;
+  font-size: 11px;
+  padding: 8px 10px
+}
+
+.codex-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  text-align: left
+}
+
+.codex-section {
+  padding: 10px;
+  background: #171020;
+  border: 1px solid #5e4771
+}
+
+.codex-section h3 {
+  margin: 0 0 8px;
+  font-size: 14px
+}
+
+.codex-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px
+}
+
+.codex-entry {
+  min-height: 52px;
+  padding: 5px;
+  background: #241932;
+  border: 1px solid #604977;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center
+}
+
+.codex-entry span {
+  font-size: 17px
+}
+
+.codex-entry strong {
+  font-size: 9px
+}
+
+.codex-entry small {
+  font-size: 8px;
+  color: #aa98b8
+}
+
+.codex-entry.unknown {
+  opacity: .4;
+  filter: grayscale(1)
+}
+
+/* In-game overlays */
+.ability-overlay,
+.event-overlay,
+.shop-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(7, 4, 12, .82);
+  backdrop-filter: blur(4px)
+}
+
+.ability-box,
+.event-box,
+.shop-box {
+  width: min(700px, 96%);
+  padding: 22px;
+  background: linear-gradient(145deg, #2a1a39, #120c1b);
+  border: 2px solid #a77ac1;
+  box-shadow: 0 0 0 4px rgba(9, 5, 14, .85), 0 0 32px rgba(178, 106, 235, .24);
+  text-align: center
+}
+
+.ability-box h2,
+.event-box h2,
+.shop-box h2 {
+  font-family: 'Nanum Myeongjo', serif;
+  font-size: 23px;
+  color: #f4e5ff;
+  margin: 6px 0
+}
+
+.ability-box>p,
+.event-box>p {
+  font-size: 11px;
+  color: #bcaac8;
+  margin: 5px 0 16px
+}
+
+.ability-choices,
+.event-choices {
+  display: flex;
+  justify-content: center;
+  gap: 10px
+}
+
+.ability-card {
+  flex: 1;
+  max-width: 190px;
+  min-height: 185px;
+  padding: 14px 10px;
+  background: linear-gradient(145deg, #281a37, #15101f);
+  border: 1px solid #715487;
+  color: white;
+  cursor: pointer;
+  transition: .15s
+}
+
+.ability-card:hover {
+  transform: translateY(-5px);
+  border-color: #e2b5ff;
+  box-shadow: 0 0 18px rgba(185, 110, 240, .25)
+}
+
+.relic-card-image {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 8px rgba(190, 118, 255, .25))
+}
+
+.ability-icon {
+  font-size: 42px
+}
+
+.relic-rarity {
+  font-size: 9px;
+  color: var(--gold);
+  margin: 4px 0
+}
+
+.ability-name {
+  font-size: 14px;
+  font-weight: bold;
+  margin: 7px 0
+}
+
+.ability-description {
+  font-size: 10px;
+  color: #b9a9c5;
+  line-height: 1.5
+}
+
+.event-choice {
+  flex: 1;
+  padding: 13px;
+  background: #20152c;
+  border: 1px solid #775a8d;
+  cursor: pointer
+}
+
+.event-choice:hover {
+  border-color: #e1b2ff
+}
+
+.event-crest {
+  color: var(--gold);
+  font-size: 20px
+}
+
+.shop-box {
+  width: min(790px, 96%);
+  padding: 17px 20px
+}
+
+.merchant-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 7px 12px 14px;
+  border-bottom: 1px solid rgba(183, 142, 209, .3);
+  text-align: left
+}
+
+.merchant-art {
+  position: relative;
+  width: 104px;
+  height: 102px;
+  flex: 0 0 104px;
+  background: radial-gradient(ellipse at 50% 75%, #734c80, #22142e 65%, transparent 66%);
+  display: flex;
+  align-items: center;
+  justify-content: center
+}
+
+.merchant-art:before {
+  content: "";
+  position: absolute;
+  width: 72px;
+  height: 78px;
+  top: 10px;
+  border-radius: 42% 42% 24% 24%;
+  background: linear-gradient(120deg, #34243c, #0b0910 68%);
+  border: 2px solid #65506d;
+  clip-path: polygon(50% 0, 100% 24%, 86% 100%, 14% 100%, 0 24%)
+}
+
+.merchant-eye {
+  position: absolute;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff456f;
+  box-shadow: 0 0 12px #ff1e55;
+  top: 47px
+}
+
+.left-eye {
+  left: 40px
+}
+
+.right-eye {
+  right: 38px
+}
+
+.merchant-lantern {
+  position: absolute;
+  z-index: 2;
+  right: 3px;
+  bottom: 9px;
+  color: #ffd68d;
+  font-size: 25px;
+  text-shadow: 0 0 15px #ffb14b
+}
+
+.merchant-copy h2 {
+  font-size: 22px;
+  text-align: left;
+  margin: 3px 0;
+  color: #f3d17e
+}
+
+.merchant-copy p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #d6c8df;
+  margin: 5px 0
+}
+
+.shop-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 2px;
+  color: #f1c96e;
+  font-size: 12px
+}
+
+.shop-limit-note {
+  font-size: 9px;
+  color: #9f8ba9
+}
+
+.shop-items {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px
+}
+
+.shop-item {
+  min-width: 0;
+  padding: 12px 8px 10px;
+  background: linear-gradient(150deg, #241730, #130e1c);
+  border: 1px solid #705587;
+  cursor: pointer;
+  transition: .15s
+}
+
+.shop-item:hover {
+  transform: translateY(-3px);
+  border-color: #d7a5f2;
+  background: #32203f
+}
+
+.shop-item.disabled {
+  opacity: .4;
+  filter: grayscale(.55);
+  cursor: not-allowed
+}
+
+.shop-item-icon {
+  height: 42px;
+  font-size: 30px;
+  color: #d9b6ff;
+  text-shadow: 0 0 12px currentColor
+}
+
+.shop-item-name {
+  font-size: 11px;
+  font-weight: bold;
+  min-height: 20px
+}
+
+.shop-item-description {
+  min-height: 34px;
+  font-size: 9px;
+  color: #a997b5;
+  line-height: 1.35
+}
+
+.shop-item-price {
+  font-size: 10px;
+  color: #f4cb72;
+  margin-top: 5px
+}
+
+.shop-item-count {
+  font-size: 9px;
+  color: #d5a2e7
+}
+
+.shop-services {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px
+}
+
+.shop-services button {
+  padding: 7px 12px;
+  font-size: 10px;
+  background: #241730;
+  border: 1px solid #765a8b
+}
+
+.shop-services button:disabled {
+  opacity: .35
+}
+
+.shop-message {
+  min-height: 15px;
+  margin: 5px 0;
+  color: #f1cc83;
+  font-size: 10px
+}
+
+.next-floor-button {
+  width: 100%;
+  padding: 10px;
+  background: linear-gradient(90deg, #56316f, #8451a3);
+  border: 1px solid #d0a2e9;
+  font-size: 12px
+}
+
+.next-floor-button span {
+  float: right
+}
+
+.game-over-box button {
+  margin: 5px
+}
+
+@media(max-width:1250px) {
+  .app-shell {
+    grid-template-columns: 205px minmax(460px, 1fr) 245px;
+    gap: 8px;
+    padding: 8px
+  }
+
+  .stat-row {
+    font-size: 11px
+  }
+
+  .brand-lockup strong {
+    font-size: 14px
+  }
+
+  .top-info {
+    gap: 9px;
+    font-size: 10px
+  }
+
+  .supply-item {
+    padding: 7px 3px
+  }
+}
+
+@media(max-width:950px) {
+  body {
+    align-items: flex-start
+  }
+
+  .app-shell {
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    grid-template-columns: 190px minmax(0, 1fr);
+    grid-template-areas: 'left center' 'right center';
+    align-items: start
+  }
+
+  .left-rail {
+    grid-area: left
+  }
+
+  .center-stage {
+    grid-area: center;
+    min-height: 650px
+  }
+
+  .right-rail {
+    grid-area: right
+  }
+
+  .right-footer {
+    display: none
+  }
+
+  .arena-frame {
+    min-height: 450px
+  }
+
+  .stage-footer {
+    grid-template-columns: 1fr
+  }
+
+  .control-hint,
+  .run-badge {
+    display: none
+  }
+}
+
+@media(max-width:680px) {
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    padding: 8px
+  }
+
+  .center-stage {
+    order: 1;
+    min-height: 0
+  }
+
+  .left-rail {
+    order: 2
+  }
+
+  .right-rail {
+    order: 3
+  }
+
+  .arena-frame {
+    min-height: 300px
+  }
+
+  .stage-header {
+    height: auto;
+    flex-basis: auto;
+    flex-wrap: wrap;
+    gap: 8px
+  }
+
+  .top-info {
+    width: 100%;
+    justify-content: space-between
+  }
+
+  .stage-footer {
+    display: block
+  }
+
+  .message-ribbon {
+    margin: 7px 0
+  }
+
+  .stats-panel {
+    display: none
+  }
+
+  .relic-panel {
+    min-height: 120px
+  }
+
+  .right-rail {
+    display: grid;
+    grid-template-columns: 1fr 1fr
+  }
+
+  .character-selection {
+    grid-template-columns: repeat(2, 1fr)
+  }
+
+  .main-menu-actions {
+    flex-wrap: wrap
+  }
+
+  .meta-upgrades,
+  .codex-content {
+    grid-template-columns: 1fr
+  }
+
+  .shop-items {
+    grid-template-columns: repeat(2, 1fr)
+  }
+
+  .merchant-header {
+    gap: 7px
+  }
+
+  .merchant-art {
+    width: 75px;
+    flex-basis: 75px
+  }
+
+  .ability-choices,
+  .event-choices {
+    flex-direction: column
+  }
+
+  .ability-card {
+    max-width: none;
+    min-height: 120px
+  }
+}
+
+.event-card {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 10px;
+  background: linear-gradient(145deg, #281a37, #15101f);
+  border: 1px solid #765887;
+  color: #f2e5f8;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: .15s
+}
+
+.event-card:hover {
+  border-color: #d8a9f4;
+  transform: translateY(-3px)
+}
+
+.event-card strong {
+  font-size: 13px;
+  color: #f4d18a
+}
+
+.event-card span {
+  font-size: 10px;
+  line-height: 1.45;
+  color: #bbaac7
+}
+
+.event-action-secondary {
+  background: #17111f
+}
 
 
 /* Layout corrections: permanent upgrades, achievement cards, and top HUD */
@@ -26,9 +1664,12 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2p
   padding: 5px 12px;
   gap: 12px;
 }
-.brand-lockup { flex: 0 0 auto; }
 
-.meta-upgrades > h3 {
+.brand-lockup {
+  flex: 0 0 auto;
+}
+
+.meta-upgrades>h3 {
   grid-column: 1 / -1;
   font-family: 'Nanum Myeongjo', serif;
   color: var(--gold);
@@ -37,19 +1678,31 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2p
   border-bottom: 1px solid rgba(177, 137, 202, .28);
   font-size: 19px;
 }
+
 .meta-upgrade-card {
   min-width: 0;
   min-height: 62px;
   padding: 10px 12px;
 }
+
 .meta-upgrade-icon {
   flex: 0 0 28px;
   width: 28px;
   text-align: center;
 }
-.meta-upgrade-copy { min-width: 0; }
-.meta-upgrade-copy strong { line-height: 1.35; }
-.meta-upgrade-copy span { line-height: 1.35; }
+
+.meta-upgrade-copy {
+  min-width: 0;
+}
+
+.meta-upgrade-copy strong {
+  line-height: 1.35;
+}
+
+.meta-upgrade-copy span {
+  line-height: 1.35;
+}
+
 .meta-upgrade-card button {
   flex: 0 0 auto;
   white-space: nowrap;
@@ -60,16 +1713,22 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2p
   max-height: 90vh;
   padding: 26px 28px;
 }
+
 .codex-content {
   align-items: start;
   gap: 12px;
 }
-.codex-section { min-width: 0; }
+
+.codex-section {
+  min-width: 0;
+}
+
 .codex-section.achievement-section {
   grid-column: 1 / -1;
   padding: 13px;
   background: linear-gradient(145deg, rgba(35, 23, 48, .98), rgba(20, 14, 29, .98));
 }
+
 .achievement-section h3 {
   display: flex;
   align-items: center;
@@ -78,11 +1737,13 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2p
   padding-bottom: 8px;
   border-bottom: 1px solid rgba(177, 137, 202, .28);
 }
+
 .achievement-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
+
 .achievement-entry {
   min-width: 0;
   min-height: 76px;
@@ -98,7 +1759,8 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2p
   border-radius: 2px;
   transition: border-color .15s ease, background .15s ease;
 }
-.achievement-entry > span {
+
+.achievement-entry>span {
   grid-column: 1;
   grid-row: 1 / 3;
   width: 34px;
@@ -110,22 +1772,26 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2p
   border: 1px solid rgba(153, 118, 179, .3);
   font-size: 18px;
 }
-.achievement-entry > div {
+
+.achievement-entry>div {
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
+
 .achievement-entry strong {
   color: #f2e5fa;
   font-size: 11px;
   line-height: 1.35;
 }
+
 .achievement-entry small {
   color: #aa99b8;
   font-size: 9px;
   line-height: 1.4;
 }
+
 .achievement-entry em {
   grid-column: 2;
   justify-self: start;
@@ -137,15 +1803,18 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2p
   font-style: normal;
   white-space: nowrap;
 }
+
 .achievement-entry.unlocked {
   border-color: rgba(215, 173, 103, .65);
   background: linear-gradient(145deg, rgba(75, 52, 39, .42), #1d1424);
 }
-.achievement-entry.unlocked > span {
+
+.achievement-entry.unlocked>span {
   color: #f2c96b;
   background: rgba(168, 119, 43, .18);
   border-color: rgba(226, 180, 98, .42);
 }
+
 .achievement-entry.unlocked em {
   color: #f2ce86;
   border-color: rgba(226, 180, 98, .38);
@@ -153,9 +1822,16 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2p
 }
 
 @media (max-width: 950px) {
-  #info.top-info { gap: 8px; padding-inline: 9px; }
-  .achievement-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #info.top-info {
+    gap: 8px;
+    padding-inline: 9px;
+  }
+
+  .achievement-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
+
 @media (max-width: 680px) {
   #info.top-info {
     flex: 1 1 100%;
@@ -164,7 +1840,1255 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:2p
     margin-left: 0;
     padding: 5px 8px;
   }
-  .meta-upgrades > h3 { grid-column: 1; }
-  .achievement-list { grid-template-columns: 1fr; }
-  .codex-box { padding: 22px 16px; }
+
+  .meta-upgrades>h3 {
+    grid-column: 1;
+  }
+
+  .achievement-list {
+    grid-template-columns: 1fr;
+  }
+
+  .codex-box {
+    padding: 22px 16px;
+  }
+}
+
+
+/* Complete expansion: route selection and dash feedback */
+.route-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: rgba(8, 5, 14, .84);
+  backdrop-filter: blur(5px)
+}
+
+.route-box {
+  width: min(760px, 96%);
+  padding: 28px;
+  background: linear-gradient(145deg, #24172f, #120d1b);
+  border: 2px solid #9b70b2;
+  box-shadow: 0 0 34px #8d4bb344;
+  color: #f3e8fa;
+  text-align: center
+}
+
+.route-box h2 {
+  margin: 8px 0;
+  color: #f6d27a;
+  font-size: 25px
+}
+
+.route-box p {
+  color: #b8a8c5;
+  margin: 0 0 20px
+}
+
+.route-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px
+}
+
+.route-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: left;
+  padding: 16px;
+  background: linear-gradient(145deg, #2a1d38, #17101f);
+  border: 1px solid #75568b;
+  color: #eee2f5;
+  cursor: pointer;
+  min-height: 116px;
+  transition: .16s
+}
+
+.route-card:hover {
+  border-color: #e4bd70;
+  transform: translateY(-2px);
+  background: #352344
+}
+
+.route-card strong {
+  font-size: 15px;
+  color: #f4d27e
+}
+
+.route-card span {
+  font-size: 12px;
+  color: #c1b0ce;
+  line-height: 1.5
+}
+
+.route-card em {
+  font-size: 10px;
+  color: #9f83b3;
+  font-style: normal
+}
+
+.dash-ready {
+  filter: drop-shadow(0 0 8px #8cecff)
+}
+
+@media(max-width:620px) {
+  .route-choices {
+    grid-template-columns: 1fr
+  }
+
+  .route-box {
+    padding: 18px
+  }
+
+  .route-card {
+    min-height: 0
+  }
+}
+
+
+/* UX refinement 0.10.1: remove decorative clutter and clarify event rewards */
+.codex-box {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: min(92vh, 900px);
+  padding: 22px 26px 18px;
+  text-align: left;
+}
+
+.codex-header {
+  flex: 0 0 auto;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 2px 2px 14px;
+  border-bottom: 1px solid rgba(177, 137, 202, .3);
+}
+
+.codex-header h1 {
+  margin: 4px 0 5px;
+  font-size: 25px;
+}
+
+.codex-header p {
+  margin: 0;
+  color: #bba9c8;
+  font-size: 11px;
+}
+
+.codex-close {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #806393;
+  background: linear-gradient(145deg, #2b1d38, #17101f);
+  color: #f1dafa;
+  font-size: 25px;
+  line-height: 1;
+}
+
+.codex-close:hover {
+  border-color: #e1b2ff;
+  background: #3a2549;
+}
+
+.codex-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px 3px 3px 0;
+  scrollbar-width: thin;
+  scrollbar-color: #806393 #17101f;
+}
+
+.codex-content::-webkit-scrollbar {
+  width: 9px;
+}
+
+.codex-content::-webkit-scrollbar-track {
+  background: #17101f;
+  border-left: 1px solid #382844;
+}
+
+.codex-content::-webkit-scrollbar-thumb {
+  background: #806393;
+  border: 2px solid #17101f;
+}
+
+.codex-content::-webkit-scrollbar-thumb:hover {
+  background: #b18acb;
+}
+
+/* BUILD 0.10.2: centered pause modal */
+.pause-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+  padding: 20px;
+  background: rgba(5, 3, 10, .78);
+  backdrop-filter: blur(5px);
+  z-index: 120;
+}
+
+.pause-panel-inner {
+  width: min(360px, 92vw);
+  padding: 26px 24px 22px;
+  background: linear-gradient(145deg, #2a1a39, #100b18);
+  border: 2px solid #a77ac1;
+  box-shadow: 0 0 0 4px rgba(8, 4, 13, .9), 0 0 42px rgba(178, 106, 235, .28);
+  text-align: center;
+}
+
+.pause-title {
+  font-family: 'Nanum Myeongjo', serif;
+  color: #f2d7ff;
+  font-size: 25px;
+  margin: 0 0 18px;
+}
+
+.pause-panel-inner .menu-action {
+  height: 46px;
+  margin: 7px 0;
+  font-size: 14px;
+}
+
+.pause-panel-inner .sound-control {
+  text-align: left;
+}
+
+.character-unlock {
+  display: none !important;
+}
+
+/* BUILD 0.10.3: two-character centered selection and pause relic inventory */
+.character-selection {
+  grid-template-columns: repeat(2, minmax(150px, 190px));
+  justify-content: center;
+  gap: 18px
+}
+
+.pause-relic-section {
+  margin: 12px 0 16px;
+  padding: 12px;
+  background: rgba(10, 7, 16, .55);
+  border: 1px solid #705483;
+  text-align: left
+}
+
+.pause-relic-section h3 {
+  margin: 0 0 9px;
+  color: #e6c58a;
+  font-family: 'Nanum Myeongjo', serif;
+  font-size: 13px
+}
+
+.pause-relic-inventory {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  max-height: 210px;
+  overflow: auto
+}
+
+.pause-relic-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px;
+  background: #21172d;
+  border: 1px solid #6d527f;
+  color: #f2e7f7;
+  font-size: 10px;
+  text-align: center;
+  cursor: help
+}
+
+.pause-relic-item img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  image-rendering: pixelated
+}
+
+.pause-relic-detail {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, rgba(44, 29, 59, .96), rgba(16, 10, 24, .98));
+  border: 1px solid #a77ac1;
+  color: #f4e8fa;
+  font-size: 11px;
+  line-height: 1.6;
+  box-shadow: inset 0 0 14px rgba(167, 122, 193, .08)
+}
+
+.pause-relic-detail.is-visible {
+  display: block
+}
+
+.pause-relic-detail-name {
+  display: block;
+  margin-bottom: 4px;
+  color: #e6c58a;
+  font-family: "Nanum Myeongjo", serif;
+  font-size: 13px
+}
+
+.pause-relic-detail p {
+  margin: 0;
+  white-space: normal
+}
+
+.pause-relic-detail-hint {
+  color: #aa9bb5;
+  font-size: 10px
+}
+
+@media(max-width:680px) {
+  .character-selection {
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+  }
+
+  .pause-relic-inventory {
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+  }
+}
+
+/* BUILD 0.10.5: relic-only merchant inventory */
+.shop-relic-image {
+  display: block;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 5px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 7px rgba(190, 145, 255, .24))
+}
+
+.shop-item-description .relic-rarity {
+  display: inline-block;
+  font-size: 9px
+}
+
+/* BUILD 0.10.8: achievement-style relic collections without inner scrolling */
+.relic-panel {
+  overflow: visible
+}
+
+.relic-panel #relicInventory {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-height: none;
+  overflow: visible;
+  gap: 7px;
+  padding: 2px;
+}
+
+.relic-inventory-item.relic-achievement-card,
+.pause-relic-item.relic-achievement-card {
+  min-width: 0;
+  min-height: 62px;
+  height: auto;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  align-items: center;
+  justify-content: initial;
+  column-gap: 8px;
+  padding: 8px;
+  overflow: hidden;
+  text-align: left;
+  background: linear-gradient(145deg, #251a32, #17101f);
+  border: 1px solid #624b76;
+  transition: border-color .15s ease, background .15s ease;
+}
+
+.relic-inventory-item.relic-achievement-card:hover,
+.pause-relic-item.relic-achievement-card:hover,
+.pause-relic-item.relic-achievement-card:focus-visible {
+  border-color: rgba(215, 173, 103, .75);
+  background: linear-gradient(145deg, rgba(75, 52, 39, .42), #1d1424);
+  outline: none;
+}
+
+.relic-card-crest {
+  grid-column: 1;
+  grid-row: 1;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: rgba(116, 83, 143, .2);
+  border: 1px solid rgba(153, 118, 179, .3);
+  color: #e5c5fa;
+  font-size: 19px;
+}
+
+.relic-card-crest img {
+  display: block;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 4px rgba(181, 119, 255, .25));
+}
+
+.relic-card-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.relic-card-copy strong {
+  color: #f2e5fa;
+  font-size: 10px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.relic-card-copy small {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #aa99b8;
+  font-size: 8px;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.relic-synergy-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  border-radius: 2px;
+}
+
+.relic-synergy-item>span {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  background: rgba(168, 119, 43, .18);
+  border: 1px solid rgba(226, 180, 98, .35);
+}
+
+.relic-synergy-item>div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px
+}
+
+.relic-synergy-item strong {
+  font-size: 9px;
+  color: #f6ce75
+}
+
+.relic-synergy-item small {
+  font-size: 8px;
+  line-height: 1.35;
+  color: #c2a879
+}
+
+.pause-panel-inner:has(.pause-relic-section) {
+  width: min(760px, 94vw)
+}
+
+.pause-relic-inventory {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-height: none;
+  overflow: visible;
+  gap: 8px;
+}
+
+.pause-relic-item.relic-achievement-card {
+  min-height: 62px;
+  cursor: help
+}
+
+.pause-relic-item .relic-card-copy small {
+  line-clamp: 1
+}
+
+.pause-relic-detail {
+  min-height: 42px
+}
+
+@media(max-width:950px) {
+  .pause-relic-inventory {
+    grid-template-columns: repeat(3, minmax(0, 1fr))
+  }
+}
+
+@media(max-width:680px) {
+  .relic-panel #relicInventory {
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+  }
+
+  .pause-panel-inner:has(.pause-relic-section) {
+    width: min(560px, 94vw);
+    max-height: 92vh;
+    overflow-y: auto
+  }
+
+  .pause-relic-inventory {
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+  }
+}
+
+
+/* BUILD 0.10.9: pause empty-state single line and gameplay relic image-only view */
+.pause-relic-empty {
+  display: block;
+  width: 100%;
+  margin: 22px 0;
+  padding: 0;
+  color: #e8dced;
+  font-size: 16px;
+  line-height: 1.4;
+  white-space: nowrap;
+  word-break: keep-all;
+}
+
+.relic-panel #relicInventory {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  align-items: start;
+}
+
+.relic-inventory-item.relic-image-only {
+  height: 52px;
+  min-height: 52px;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  text-align: center;
+  grid-template-columns: none;
+  background: linear-gradient(145deg, #251a32, #17101f);
+  border: 1px solid #624b76;
+}
+
+.relic-inventory-item.relic-image-only img {
+  display: block;
+  width: 44px;
+  height: 44px;
+  max-width: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.relic-inventory-item.relic-image-only .relic-inventory-icon {
+  font-size: 25px;
+}
+
+@media(max-width:680px) {
+  .relic-panel #relicInventory {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* BUILD 0.10.10: cursor-following relic tooltip and centered gameplay notifications */
+.pause-relic-detail {
+  position: fixed;
+  z-index: 250;
+  display: none;
+  width: max-content;
+  max-width: min(300px, 80vw);
+  min-height: 0;
+  margin: 0;
+  padding: 10px 12px;
+  pointer-events: none;
+  white-space: normal;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .55), inset 0 0 14px rgba(167, 122, 193, .08);
+}
+
+.pause-relic-detail.is-visible {
+  display: block
+}
+
+.pause-relic-detail p {
+  overflow-wrap: anywhere
+}
+
+.center-stage {
+  position: relative
+}
+
+.stage-footer .message-ribbon {
+  position: absolute;
+  z-index: 70;
+  top: 174px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: min(560px, 80%);
+  min-width: 180px;
+  padding: 13px 22px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.55;
+  font-size: 14px;
+  color: #fff0d1;
+  background: linear-gradient(135deg, rgba(35, 20, 49, .97), rgba(17, 10, 25, .97));
+  border: 1px solid #c49add;
+  box-shadow: 0 0 0 3px rgba(10, 6, 15, .7), 0 8px 30px rgba(0, 0, 0, .5), 0 0 22px rgba(183, 112, 232, .25);
+  pointer-events: none;
+}
+
+@media(max-width:680px) {
+  .stage-footer .message-ribbon {
+    top: 164px;
+    max-width: 88%;
+    font-size: 12px;
+    padding: 10px 14px
+  }
+}
+
+
+/* BUILD 0.10.11: transient center messages and simplified footer */
+.stage-footer {
+  grid-template-columns: 1fr;
+}
+
+.stage-footer .message-ribbon {
+  opacity: 0;
+  transition: opacity 2s ease;
+}
+
+.stage-footer .control-hint {
+  grid-column: 1;
+}
+
+
+/* BUILD 0.10.13: active synergy HUD and cursor-following tooltip */
+.active-synergy-panel {
+  min-height: 110px;
+  padding: 12px 14px;
+}
+
+.active-synergy-panel .panel-heading {
+  margin-bottom: 8px;
+}
+
+.active-synergy-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-content: flex-start;
+}
+
+.active-synergy-item {
+  padding: 6px 9px;
+  background: linear-gradient(145deg, #34213f, #1a1224);
+  border: 1px solid #87649b;
+  color: #f3d6ff;
+  font-size: 10px;
+  cursor: help;
+  line-height: 1.35;
+}
+
+.active-synergy-item:hover,
+.active-synergy-item:focus {
+  border-color: #e2b2ff;
+  background: #432955;
+  outline: none;
+}
+
+.synergy-empty {
+  font-size: 10px;
+  color: #8e7e9b;
+  padding: 3px 0;
+}
+
+.synergy-tooltip {
+  position: fixed;
+  z-index: 1200;
+  display: none;
+  min-width: 170px;
+  max-width: 250px;
+  padding: 10px 12px;
+  background: linear-gradient(145deg, #30203e, #120c1b);
+  border: 1px solid #c39bdb;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .55), 0 0 14px rgba(182, 119, 225, .2);
+  pointer-events: none;
+  color: #f7eaff;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.synergy-tooltip.is-visible {
+  display: block;
+}
+
+.synergy-tooltip strong {
+  display: block;
+  color: #f4d18a;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.synergy-tooltip p {
+  margin: 0;
+  color: #e3d5eb;
+}
+
+/* Dungeon Descent retro game typography */
+body,
+button,
+input,
+select,
+textarea {
+  font-family: 'Galmuri11', 'Gowun Dodum', 'Malgun Gothic', sans-serif !important;
+  letter-spacing: .01em
+}
+
+h1,
+h2,
+h3,
+.brand-lockup,
+.main-menu-title,
+.pause-title {
+  font-family: 'Galmuri11', 'Gowun Dodum', 'Malgun Gothic', sans-serif !important;
+  letter-spacing: .02em
+}
+
+/* BUILD 0.10.24: keep overflow scrolling inside the owned relic panel */
+.relic-panel {
+  flex: 0 0 auto;
+  min-height: 0;
+  max-height: 340px;
+  overflow: hidden;
+}
+
+.relic-panel #relicInventory {
+  max-height: 245px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #76558e #171020;
+}
+
+.relic-panel #relicInventory::-webkit-scrollbar {
+  width: 7px;
+}
+
+.relic-panel #relicInventory::-webkit-scrollbar-track {
+  background: #171020;
+}
+
+.relic-panel #relicInventory::-webkit-scrollbar-thumb {
+  background: #76558e;
+  border: 1px solid #33213f;
+}
+
+
+/* BUILD 0.10.25: compact pause UI, settings, and quieter interface hierarchy */
+.right-rail {
+  grid-template-rows: auto auto 1fr;
+}
+
+.pause-panel-inner:has(.pause-relic-section) {
+  width: min(510px, 92vw);
+  max-height: 88vh;
+  padding: 16px 18px;
+  overflow: hidden;
+}
+
+.pause-title {
+  font-size: 21px;
+  margin-bottom: 10px;
+}
+
+.pause-relic-section {
+  margin: 8px 0 10px;
+  padding: 9px;
+}
+
+.pause-relic-inventory {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-height: 150px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  gap: 5px;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: #76558e #171020;
+}
+
+.pause-relic-item.relic-achievement-card {
+  min-height: 52px;
+  padding: 5px;
+}
+
+.pause-relic-item img {
+  width: 34px;
+  height: 34px;
+}
+
+.pause-panel-inner .menu-action {
+  height: 36px;
+  max-width: 270px;
+  margin: 4px auto;
+  font-size: 12px;
+}
+
+.pause-panel-inner .menu-action b {
+  font-size: 13px;
+}
+
+.game-over-box button {
+  margin: 12px 10px 0;
+}
+
+.game-over-box {
+  gap: 10px;
+}
+
+.shop-item {
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+.shop-item:hover {
+  transform: translateY(-2px);
+}
+
+.shop-empty {
+  grid-column: 1/-1;
+  padding: 18px;
+  color: #bcaec8;
+  text-align: center;
+  border: 1px dashed #705887;
+}
+
+.shop-upgrades {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.shop-upgrades button {
+  padding: 8px 10px;
+  background: #241730;
+  border: 1px solid #765a8b;
+  font-size: 10px;
+}
+
+.shop-upgrades button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.settings-panel {
+  margin: 10px 0;
+  padding: 10px;
+  background: rgba(8, 5, 13, .7);
+  border: 1px solid #76558e;
+  text-align: left;
+  max-height: 42vh;
+  overflow: auto;
+}
+
+.settings-panel h3 {
+  margin: 0 0 8px;
+  color: #f1d18a;
+  font-size: 15px;
+}
+
+.settings-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.settings-tabs button,
+.settings-back {
+  padding: 6px 10px;
+  background: #21172d;
+  border: 1px solid #6d527f;
+  color: #eee;
+  font: inherit;
+  font-size: 11px;
+}
+
+.settings-tabs button.active {
+  border-color: #d3a3ec;
+  color: #f4d18a;
+}
+
+.settings-note {
+  font-size: 10px;
+  color: #aa9bb5;
+  margin: 4px 0 8px;
+}
+
+.key-bind-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(159, 123, 180, .14);
+  font-size: 11px;
+}
+
+.key-bind-row button {
+  min-width: 48px;
+  padding: 4px 8px;
+  background: #2a1c38;
+  border: 1px solid #806092;
+  color: #fff;
+  font: inherit;
+  font-size: 11px;
+}
+
+.key-bind-row button.waiting {
+  border-color: #f2c96b;
+  color: #f2c96b;
+}
+
+.volume-row {
+  display: grid;
+  grid-template-columns: 90px 1fr 34px;
+  gap: 7px;
+  align-items: center;
+  padding: 5px 0;
+  font-size: 10px;
+  color: #d8cce1;
+}
+
+.volume-row input {
+  width: 100%;
+  accent-color: #b875ff;
+}
+
+.settings-back {
+  display: block;
+  margin: 10px auto 0;
+}
+
+@media(max-width:680px) {
+  .pause-panel-inner:has(.pause-relic-section) {
+    max-height: 92vh;
+    overflow-y: auto
+  }
+
+  .pause-relic-inventory {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-height: 120px
+  }
+
+  .settings-panel {
+    max-height: 36vh
+  }
+}
+
+.relic-rarity.rarity-일반 {
+  color: #c7c0cf
+}
+
+.relic-rarity.rarity-희귀 {
+  color: #76b9ff
+}
+
+.relic-rarity.rarity-전설 {
+  color: #f3c56e;
+  text-shadow: 0 0 8px rgba(243, 197, 110, .22)
+}
+
+.relic-synergy-progress {
+  margin-top: 5px !important;
+  padding-top: 4px;
+  border-top: 1px solid rgba(180, 145, 200, .18);
+  color: #d4b5ef;
+  font-size: 10px
+}
+
+#gameOverBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+#gameOverBox button {
+  width: min(260px, 80vw);
+  margin: 0;
+  padding: 11px 16px;
+}
+
+/* Rarity is conveyed with restrained border tones rather than extra glow. */
+.relic-inventory-item[data-rarity="희귀"],
+.pause-relic-item[data-rarity="희귀"] {
+  border-color: #557da5;
+}
+
+.relic-inventory-item[data-rarity="전설"],
+.pause-relic-item[data-rarity="전설"] {
+  border-color: #a4864d;
+}
+
+.shop-relic-image,
+.relic-card-image {
+  filter: none;
+}
+
+.shop-item:hover {
+  box-shadow: none;
+}
+
+.ability-card:hover {
+  box-shadow: none;
+}
+
+.panel {
+  box-shadow: inset 0 0 0 1px rgba(9, 6, 15, .75), 0 4px 12px rgba(0, 0, 0, .16);
+}
+
+.pause-panel-inner {
+  box-shadow: 0 0 0 3px rgba(8, 4, 13, .9), 0 14px 36px rgba(0, 0, 0, .4);
+}
+
+/* 독립 설정 화면: 메인 메뉴와 일시정지 화면 위에 별도 모달로 표시 */
+.settings-overlay {
+  z-index: 160;
+}
+
+.settings-overlay .settings-panel {
+  display: block;
+  width: min(560px, 94vw);
+  max-height: 88vh;
+  margin: 0;
+  overflow: auto;
+  text-align: left;
+  padding: 28px;
+}
+
+.settings-overlay .settings-panel[hidden] {
+  display: none;
+}
+
+.settings-overlay .settings-panel h1 {
+  text-align: center;
+  margin: 4px 0 18px;
+}
+
+.settings-overlay .settings-tabs {
+  justify-content: center;
+}
+
+.settings-overlay .settings-page {
+  padding: 8px 4px;
+}
+
+.settings-overlay .settings-back {
+  min-width: 130px;
+  margin-top: 18px;
+}
+
+@media(max-width:680px) {
+  .settings-overlay .settings-panel {
+    padding: 20px 16px;
+  }
+}
+
+.codex-overlay {
+  z-index: 130;
+}
+
+/* BUILD 0.10.26: 설정 탭 크기 고정 및 콘텐츠 스크롤 */
+.settings-overlay .settings-panel {
+  width: min(460px, calc(100vw - 32px));
+  height: min(590px, 78vh);
+  min-height: min(500px, 78vh);
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.settings-overlay .settings-tabs { flex: 0 0 auto; }
+.settings-overlay .settings-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #806393 #17101f;
+  padding: 8px 8px 12px 4px;
+}
+.settings-overlay .settings-page::-webkit-scrollbar { width: 8px; }
+.settings-overlay .settings-page::-webkit-scrollbar-thumb { background: #806393; border-radius: 8px; }
+.settings-overlay .settings-back { flex: 0 0 auto; }
+.settings-overlay .settings-panel > h1,
+.settings-overlay .settings-panel > .modal-kicker { flex: 0 0 auto; }
+
+/* 일시정지 유물 이름을 짧고 일정한 카드 레이아웃으로 정돈 */
+.pause-relic-inventory {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  max-height: min(42vh, 300px);
+  padding: 2px 4px 6px 2px;
+  scrollbar-width: thin;
+}
+.pause-relic-item {
+  min-width: 0;
+  min-height: 88px;
+  padding: 8px 5px 7px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: linear-gradient(155deg, rgba(48,34,65,.96), rgba(18,13,27,.98));
+}
+.pause-relic-item .relic-card-crest {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+.pause-relic-item img { width: 46px; height: 46px; }
+.pause-relic-item .relic-card-copy { width: 100%; min-width: 0; }
+.pause-relic-item .relic-card-copy strong {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  font-size: 10px;
+  line-height: 1.3;
+}
+.pause-relic-item .relic-card-copy small {
+  display: block;
+  margin-top: 3px;
+  font-size: 9px;
+  opacity: .72;
+}
+@media (max-width: 560px) {
+  .pause-relic-inventory { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+
+/* BUILD 0.11.25: 일시정지 버튼과 유물 카드 레이아웃 보정 */
+.pause-panel-inner .menu-action {
+  width: fit-content;
+  min-width: 0;
+  max-width: 100%;
+  height: 38px;
+  margin: 5px auto;
+  padding: 0 38px;
+  display: block;
+  position: relative;
+  text-align: center;
+  white-space: nowrap;
+}
+.pause-panel-inner .menu-action b {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 18px;
+  transform: translateY(-50%);
+  text-align: center;
+}
+.pause-relic-item.relic-achievement-card {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  grid-template-rows: minmax(40px, auto);
+  align-items: center;
+  justify-content: stretch;
+  column-gap: 8px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 7px;
+  overflow: hidden;
+  text-align: left;
+}
+.pause-relic-item .relic-card-crest {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.pause-relic-item .relic-card-crest img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pause-relic-item .relic-card-copy {
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  text-align: left;
+}
+.pause-relic-item .relic-card-copy strong,
+.pause-relic-item .relic-card-copy small {
+  overflow-wrap: anywhere;
+}
+.meta-rebirth-card {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px;
+  margin-top: 8px;
+  background: linear-gradient(145deg, #30213e, #17101f);
+  border: 1px solid #b38acb;
+  text-align: left;
+}
+.meta-rebirth-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.meta-rebirth-copy strong { color: #e9c98f; font-size: 14px; }
+.meta-rebirth-copy span { color: #ded2e7; font-size: 11px; line-height: 1.5; }
+.meta-rebirth-copy small { color: #bca9ca; font-size: 10px; line-height: 1.4; }
+.meta-rebirth-card button {
+  flex: 0 0 auto;
+  padding: 9px 14px;
+  background: linear-gradient(180deg, #8a4caa, #4d2868);
+  border: 1px solid #d0a2e5;
+  color: #fff;
+}
+@media (max-width: 560px) {
+  .meta-rebirth-card { align-items: stretch; flex-direction: column; }
+  .meta-rebirth-card button { width: 100%; }
 }

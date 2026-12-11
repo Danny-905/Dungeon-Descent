@@ -1,63 +1,91 @@
-# DUNGEON: DESCENT — Expansion Development Build
+# Dungeon Descent — BUILD 0.10.17
 
-이 빌드는 플레이 검수용 통합 개발 빌드입니다. 정식 1.0 버전이 아닙니다.
+## UI / UX refinement
+- Removed the redundant heart row; HP is represented by the numeric vitality label and HP bar only.
+- Removed the decorative, non-interactive exploration supplies panel.
+- Event outcomes are communicated through transient center messages; regular events proceed directly to the floor countdown.
+- Reworked the codex/achievement window with a themed scroll area and a close button fixed in the header, so users can close it without scrolling to the bottom.
+- Preserved the existing game systems, progression, assets, and approved relic images.
 
-## 실행 방법
-1. ZIP 압축을 풉니다.
-2. `Dungeon Descent/index.html`을 Chrome 또는 Edge에서 엽니다.
-3. `던전 입장`을 눌러 시작합니다.
+## Run
+Open `index.html` in a modern desktop browser.
 
-## 조작
-- 이동: WASD
-- 공격: 방향키
-- 일시정지: ESC
-- 일시정지 메뉴의 `메인 메뉴로 돌아가기`로 게임을 나갈 수 있습니다.
+Controls: WASD move · Left mouse click (attack toward pointer) or arrow keys attack · Shift dash · ESC pause.
 
-## 이번 검수 빌드 변경 사항
-- 이벤트는 4, 9, 14, 19층 등 5층 주기의 마지막 일반 층에서 1개만 등장합니다. 이벤트 화면에서는 해당 이벤트를 진행하거나 지나갈 수 있습니다.
-- 캐릭터 공격 스타일을 분리했습니다. 기사(검기), 도적(쌍검), 마법사(관통 마력탄), 광전사(광역 강타).
-- 지역 보스의 공격을 분리했습니다. 묘역(근접/그림자 구체), 화염(화염 직선), 빙결(부채꼴 탄막), 역병(지속 독지대).
-- 플레이어 스탯 창에 치명타 확률을 추가했습니다.
-- 상점 상품을 특수 능력 중심으로 바꾸고, 층수에 따른 가격 상승을 적용했습니다.
-- 골드 획득량과 골드 드롭 확률을 낮추고, 재고 새로고침 및 무작위 유물 감정 소비처를 추가했습니다.
-- 캐릭터 4종, 일반 적 5종, 보스 4종에 4프레임 도트 스프라이트 시트를 연결했습니다. 게임 내 이동 시 프레임이 전환됩니다.
-- 기존 8종 유물 이미지를 저해상도 픽셀 아트 아이콘으로 교체했습니다. 신규 유물 아이콘도 유지했습니다.
-- 전체 UI 색상과 패널을 고딕 보라색 픽셀 던전 테마로 조정했습니다.
-
-## 밸런스 참고
-- 일반 몬스터 처치 골드: 기본 4
-- 정예 몬스터 처치 골드: 기본 9
-- 보스 처치 골드: 기본 28
-- 골드 드롭: 일반 28%, 정예 42%, 보스 85%
-- 상점 가격은 층수에 따라 점진적으로 상승합니다.
-- 상점 상품 구매는 한 상점 방문당 최대 3회입니다. 유물 감정과 재고 새로고침은 별도 골드 소비 서비스입니다.
-
-## 데이터 저장
-캐릭터 해금, 영구 강화, 도감 및 업적은 브라우저 `localStorage`에 저장됩니다.
-
-## 유의 사항
-이 빌드는 코드 문법과 정적 리소스 경로를 확인했지만, 장시간 실제 플레이를 통한 전체 밸런스 검증은 아직 진행되지 않았습니다. 골드 수급, 캐릭터별 공격 판정, 보스 패턴의 난이도는 플레이 검수가 필요합니다.
+## BUILD 0.10.6 updates
+- Pause menu is now a centered modal overlay.
+- Critical-hit damage numbers are red; the separate critical-hit banner was removed.
+- No-cost beneficial events (Rest Shrine and Ancient Fountain) no longer offer a skip option.
+- Route selection is shown every third floor instead of every floor; other floors advance automatically after the countdown.
+- Playable character selection is limited to 아렌 and 엘리안, with character names simplified. Legacy saves referencing removed characters fall back to 아렌.
+- Left mouse click attacks toward the clicked cardinal direction; keyboard direction attacks remain supported.
 
 
-## 캐릭터 공격 방식 조정
-- 기사단장 아렌: 기존 은빛 반월형 정면 검기 유지
-- 그림자 도적 시안: 동일한 검기 형태, 사거리 78%, 보라색 이펙트
-- 혈맹 광전사 카르: 동일한 검기 형태, 사거리 135%, 붉은색 이펙트
-- 별빛 술사 엘리안: 기존 직선 관통 마력탄 유지
+## BUILD 0.10.6 updates
+- Floor-clear countdown reduced from 5 seconds to 2 seconds.
+- During the floor-clear countdown, dropped gold and healing orbs are rapidly pulled toward the player and collected on contact.
 
 
-## 캐릭터 공격 방식 수정
+BUILD 0.10.6: 엘리안 마력탄의 360도 시각 방향 수정, 레벨업 자동 성장 방식 복구, 상점의 개별 유물 판매 방식 적용.
 
-- **기사단장 아렌**: 초기 파란 네모 캐릭터 시절의 회전형 반월 검기 공격을 복원했습니다. 검기 각도가 시간에 따라 회전하며, 검기 중심 오프셋과 부채꼴 판정도 원본 방식을 사용합니다.
-- **그림자 도적 시안**: 같은 회전형 검기를 보라색으로 변경하고, 범위를 75%로 줄였습니다. 8프레임 간격으로 두 번 휘두르며 두 번째 휘두르기에서도 같은 적을 다시 타격할 수 있습니다.
-- **혈맹 광전사 카르**: 같은 회전형 검기를 붉은색으로 변경하고, 범위를 135%로 확대했습니다. 공격 동작은 18프레임이며 쿨타임도 길어 느리고 묵직한 공격을 합니다.
-- **별빛 술사 엘리안**: 직선 관통 마력탄 공격을 유지했습니다.
 
-이번 수정은 `js/player.js`, `js/render.js`, `js/game.js`의 공격 동작 및 초기화 부분에 한정됩니다.
+## BUILD 0.10.7 updates
+- Bosses summon a wave of 3 subordinate monsters every 20 seconds.
+- Bosses recover up to 5% of maximum HP every 15 seconds, with a visible healing effect.
+- Boss ranged projectiles (shadow orb and frost fan) move 5% faster and deal 6 times their previous damage (a 500% increase).
 
-## 화면 구성 리빌드
-- 제공된 참고 화면의 구성에 맞춰 좌측 캐릭터 상태·능력치·유물 패널, 중앙 전투 화면, 우측 미니맵·일시정지·보급품 패널로 재배치했습니다.
-- 기존 HTML 요소 ID와 전투/진행 스크립트의 연결을 유지해 캐릭터 선택, 전투, 층 진행, 이벤트, 유물 선택, 상점, 도감, 영구 강화가 계속 동작하도록 구성했습니다.
-- 던전 캔버스에 석재 타일 명암과 균열, 중앙 봉인 문양, 보라색 화로 조명, 가장자리 비네팅을 추가했습니다. 기존 800×500 논리 좌표는 유지해 전투 판정에 미치는 영향을 최소화했습니다.
-- 일시정지는 ESC 또는 우측 메뉴의 `일시 정지` 버튼으로 열 수 있으며, 효과음 설정은 일시정지 메뉴에서 조절합니다.
-- 외부 폰트/CDN 의존성을 제거해 오프라인에서도 기본 화면이 표시되도록 했습니다.
+
+## BUILD 0.10.8 updates
+- Replaced the left-side relic inventory's icon-only tiles with achievement-style cards showing each relic's icon, name, and effect summary.
+- Reworked the pause-menu relic inventory to use the same achievement-style card layout while preserving its hover/focus detail panel.
+- Removed the relic lists' fixed-height inner scrolling so the cards expand naturally with the collection.
+
+
+## BUILD 0.10.9 updates
+- 일시 정지 화면에서 보유 유물이 없을 때 안내 문구가 한 줄로 표시되도록 수정.
+- 플레이 화면 왼쪽 아래 보유 유물 목록을 이름/설명 없이 유물 이미지 중심으로 표시하도록 변경.
+
+
+## BUILD 0.10.11
+- 중앙 알림을 한 번 표시한 뒤 2초 동안 페이드아웃하도록 변경
+- 하단의 회피 안내와 탐험 진행 중 표시 제거
+- 전투 능력치 패널에서 최대 체력 항목 제거 (HP 바 표시는 유지)
+
+
+## BUILD 0.10.13 updates
+- 상점에서 유물을 구매하면 해당 상품만 현재 재고에서 제거되며, 빈자리는 자동으로 채워지지 않습니다.
+- 새로운 유물 재고는 재고 새로고침을 실행했을 때만 입고됩니다.
+- 상점 방문당 유물 구매 제한을 제거했습니다.
+
+
+## BUILD 0.10.13 updates
+- 안식의 성소 이벤트 결과 팝업을 생략하고 회복 메시지 후 바로 다음 진행 단계로 이동합니다.
+- 중앙 메시지는 1초간 유지된 뒤 2초 동안 페이드아웃됩니다.
+- 오른쪽 HUD에 활성화된 유물 시너지 이름을 표시하고, 마우스오버 시 커서 위치를 따라 효과 설명을 표시합니다.
+
+
+## BUILD 0.10.14 — Resume Save Integrity
+- Run saves now include the current floor's remaining enemies and uncollected items.
+- Resume restores the saved floor state instead of respawning enemies and gold drops, preventing repeated XP/gold farming by returning to the main menu and resuming.
+- Player position is restored from the save instead of being reset to the room center.
+- Floor-clear countdown saves still advance to the next floor exactly once.
+
+
+## BUILD 0.10.15 — Event & Message Layout
+- Removed the event-result confirmation overlay; event outcomes are communicated through the transient center message and the floor countdown begins immediately (trial events retain their combat flow).
+- Lowered the next-floor countdown panel slightly.
+- Repositioned the transient center message directly below the countdown with a small gap.
+
+
+## BUILD 0.10.16 — Asset & Package Optimization
+- Re-encoded PNG assets with lossless optimization; verified pixel data is unchanged.
+- Removed the unused `13_player_hit.wav` asset; the active player-hit sound remains `13_player_hurt.wav`.
+- Confirmed all JavaScript files are loaded by the game entry page and all remaining image assets are referenced by the game.
+
+
+## BUILD 0.10.17 업데이트
+- 중앙 알림 메시지의 페이드아웃 시간을 2초에서 1초로 단축했습니다. 표시 1초 + 페이드아웃 1초로 총 2초 동안 표시됩니다.
+- 전사 검 공격에 짧고 강렬한 바람을 가르는 전용 효과음을 적용했습니다.
+- 마법사 공격 적중 시 전용 마법 타격음을 재생합니다.
+- 네 보스의 속성(암흑·화염·빙결·독)에 맞춘 고유 공격음을 추가하고, 근접/원거리 공격음을 구분했습니다.
+- 기존 공용 보스 타격음은 더 이상 사용하지 않아 제거했습니다.
