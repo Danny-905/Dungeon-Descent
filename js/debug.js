@@ -9,6 +9,7 @@ if (debugState.enabled) {
       const label = document.createElement("label");
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
+      checkbox.style.accentColor = "#c9a6e8";
       checkbox.checked = debugState[stateKey];
       checkbox.addEventListener("change", () => { debugState[stateKey] = checkbox.checked; });
       label.append(checkbox, document.createTextNode(` ${labelText}`));
@@ -39,6 +40,9 @@ if (debugState.enabled) {
     const addButton = (label, action) => {
       const button = document.createElement("button");
       button.type = "button";
+      button.style.cssText = "background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:4px 8px;text-align:left;cursor:pointer";
+      button.addEventListener("mouseenter", () => { button.style.background = "rgba(255,255,255,.24)"; });
+      button.addEventListener("mouseleave", () => { button.style.background = "rgba(255,255,255,.12)"; });
       button.textContent = label;
       button.addEventListener("click", () => {
         if (isRunActive()) action();
