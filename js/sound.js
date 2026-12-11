@@ -30,37 +30,60 @@ const gameSounds = {
 };
 
 // 배경 음악(BGM): 효과음과 별도의 음량을 사용합니다.
-const gameBGM = new Audio("sounds/dungeon_bgm.wav");
-gameBGM.loop = true;
-gameBGM.preload = "auto";
+const explorationBGM = new Audio("sounds/Dungeon_Exploration_BGM.wav");
+const bossBGM = new Audio("sounds/Boss_Battle_BGM.wav");
+[explorationBGM, bossBGM].forEach(function (track) {
+  track.loop = true;
+  track.preload = "auto";
+});
 const savedBgmVolume = localStorage.getItem("descentBgmVolume");
 let bgmVolume = savedBgmVolume === null ? 0.35 : Number(savedBgmVolume);
 if (!Number.isFinite(bgmVolume)) bgmVolume = 0.35;
 bgmVolume = Math.max(0, Math.min(1, bgmVolume));
-gameBGM.volume = bgmVolume;
-let bgmStarted = false;
+explorationBGM.volume = bgmVolume;
+bossBGM.volume = bgmVolume;
+let activeBGM = null;
 
 function startGameBGM() {
-  if (bgmVolume <= 0) return;
-  gameBGM.volume = bgmVolume;
-  if (!bgmStarted || gameBGM.paused) {
-    const attempt = gameBGM.play();
-    if (attempt && typeof attempt.then === "function") {
-      attempt.then(() => { bgmStarted = true; }).catch(() => {});
-    } else {
-      bgmStarted = true;
-    }
-  }
+  updateGameBGM();
+}
+
+function updateGameBGM() {
+  const gameOverScreen = typeof document !== "undefined" &&
+    document.getElementById("gameOver");
+  const bossAlive = typeof enemies !== "undefined" &&
+    enemies.some(function (enemy) { return enemy.isBoss === true && enemy.hp > 0; });
+  const wantedTrack = !soundUnlocked || bgmVolume <= 0 ||
+    (typeof gamePaused !== "undefined" && gamePaused) ||
+    (gameOverScreen && gameOverScreen.style.display === "flex")
+    ? null
+    : typeof gameRunning !== "undefined" && gameRunning && bossAlive
+      ? bossBGM
+      : explorationBGM;
+
+  [explorationBGM, bossBGM].forEach(function (track) {
+    if (track !== wantedTrack) track.pause();
+    track.volume = bgmVolume;
+  });
+
+  if (!wantedTrack || !wantedTrack.paused) return;
+  if (wantedTrack === bossBGM && activeBGM !== bossBGM) wantedTrack.currentTime = 0;
+  activeBGM = wantedTrack;
+  wantedTrack.play().catch(() => {});
 }
 
 function setBgmVolume(value) {
   bgmVolume = Math.max(0, Math.min(1, Number(value) / 100));
   try { localStorage.setItem("descentBgmVolume", String(bgmVolume)); } catch (_) {}
-  gameBGM.volume = bgmVolume;
+  explorationBGM.volume = bgmVolume;
+  bossBGM.volume = bgmVolume;
   const valueLabel = document.getElementById("bgmVolumeValue");
   if (valueLabel) valueLabel.textContent = Math.round(bgmVolume * 100) + "%";
-  if (bgmVolume > 0 && soundUnlocked) startGameBGM();
-  if (bgmVolume === 0) gameBGM.pause();
+  if (bgmVolume > 0) updateGameBGM();
+  if (bgmVolume === 0) {
+    explorationBGM.pause();
+    bossBGM.pause();
+  }
 }
 
 // 저장된 볼륨이 없으면 기본 50%로 시작 (Number(null)은 0이므로 별도 확인)
@@ -87,7 +110,7 @@ function setSoundCategoryVolume(category, value) {
 }
 function unlockGameAudio() {
   if (soundUnlocked) {
-    if (bgmVolume > 0 && gameBGM.paused) startGameBGM();
+    updateGameBGM();
     return;
   }
   soundUnlocked = true;
@@ -105,7 +128,7 @@ function unlockGameAudio() {
     }
   });
   // 브라우저가 허용하는 첫 사용자 조작 안에서 BGM도 시작해 자동 재생 차단을 우회합니다.
-  if (bgmVolume > 0) startGameBGM();
+  updateGameBGM();
 }
 
 document.addEventListener("pointerdown", unlockGameAudio, { once: true });
