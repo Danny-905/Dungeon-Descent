@@ -205,6 +205,12 @@ function updatePlayer() {
     dx++;
   }
 
+  // 걸을 때는 가로 방향도 갱신돼야 했음 (facing이 공격할 때만 바뀌었음)
+  if (!player.attacking) {
+    if (dx < 0) player.facing = "left";
+    else if (dx > 0) player.facing = "right";
+  }
+
   // 대각선 이동 속도 보정
 
   if (dx !== 0 && dy !== 0) {
