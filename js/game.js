@@ -900,6 +900,16 @@ function onEnemyKilled(enemy) {
 // ========================================
 
 let lastShownGold = null;
+let lastShownLevel = null;
+let lastShownFloor = null;
+
+// 클래스 뺐다 다시 넣어서 CSS 애니메이션 재생
+function replayAnimation(el, className) {
+  if (!el) return;
+  el.classList.remove(className);
+  void el.offsetWidth;
+  el.classList.add(className);
+}
 
 function updateUI() {
   const currentHp = Math.max(0, Math.ceil(player.hp));
@@ -928,6 +938,12 @@ function updateUI() {
   document.getElementById("floor").textContent = `지하 ${floor}층`;
   const mapFloor = document.getElementById("mapFloor");
   if (mapFloor) mapFloor.textContent = `${String(floor).padStart(2, "0")}F`;
+  // 층 내려가면 층 표시 팝
+  if (lastShownFloor !== null && floor > lastShownFloor) {
+    replayAnimation(document.getElementById("floor"), "hud-pop");
+    replayAnimation(mapFloor, "hud-pop");
+  }
+  lastShownFloor = floor;
   const portrait = document.getElementById("heroPortrait");
   if (portrait) portrait.src = `images/characters/${player.characterId || "knight"}.png`;
   const heroName = document.getElementById("heroName");
@@ -944,9 +960,7 @@ function updateUI() {
   if (goldElement) {
     goldElement.textContent = `🪙 ${gold}`;
     if (lastShownGold !== null && gold > lastShownGold) {
-      goldElement.classList.remove("gold-pulse");
-      void goldElement.offsetWidth;
-      goldElement.classList.add("gold-pulse");
+      replayAnimation(goldElement, "gold-pulse");
     }
   }
   lastShownGold = gold;
@@ -956,6 +970,12 @@ function updateUI() {
   if (levelElement) {
     levelElement.textContent = `Lv. ${level}`;
   }
+  // 레벨업: Lv 팝 + XP바 번쩍
+  if (lastShownLevel !== null && level > lastShownLevel) {
+    replayAnimation(levelElement, "hud-pop");
+    replayAnimation(document.getElementById("xpBarWrap"), "xp-flash");
+  }
+  lastShownLevel = level;
 
   // 경험치 바: 현재 레벨에서 다음 레벨까지의 경험치 비율 표시
   const xpBarFill = document.getElementById("xpBarFill");

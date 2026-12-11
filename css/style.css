@@ -3115,3 +3115,16 @@ h3,
   .gold-pulse { animation: none }
   #hpBarChip { transition: none }
 }
+@keyframes hudPop {
+  0% { transform: scale(1.35); color: #f3e3ff; text-shadow: 0 0 12px #c08cff }
+  100% { transform: scale(1) }
+}
+.hud-pop { display: inline-block; transform-origin: center; animation: hudPop .4s cubic-bezier(.2,.8,.2,1) }
+@keyframes xpFlash {
+  0% { box-shadow: 0 0 0 0 rgba(192,140,255,.9); filter: brightness(1.8) }
+  100% { box-shadow: 0 0 0 6px rgba(192,140,255,0); filter: none }
+}
+.xp-flash { animation: xpFlash .6s ease-out }
+@media (prefers-reduced-motion: reduce) {
+  .hud-pop, .xp-flash { animation: none }
+}
