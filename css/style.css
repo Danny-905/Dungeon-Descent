@@ -2987,14 +2987,14 @@ h3,
 
 /* BUILD 0.11.25: 일시정지 버튼과 유물 카드 레이아웃 보정 */
 .pause-panel-inner .menu-action {
-  width: 100%;
+  width: min(240px, 100%);
   height: 46px;
-  margin: 7px 0;
+  margin: 7px auto;
   padding: 0 12px;
   display: grid;
-  grid-template-columns: 2em 1fr;
+  grid-template-columns: 2em 1fr 2em;
   align-items: center;
-  text-align: left;
+  text-align: center;
   white-space: nowrap;
 }
 .pause-panel-inner .menu-action b {
