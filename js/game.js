@@ -584,7 +584,7 @@ function updatePlayerStatuses() {
   if (player.burnTimer > 0) {
     player.burnTimer--;
     if (player.burnTimer % 45 === 0) {
-      player.hp -= getCappedStatusTickDamage(1);
+      if (!(typeof debugState !== "undefined" && debugState.enabled && debugState.godMode)) player.hp -= getCappedStatusTickDamage(1);
       if (player.hp <= 0 && player.reviveAvailable) {
         player.reviveAvailable = false;
         player.hp = Math.max(1, Math.ceil(player.maxHp * 0.35));
@@ -596,7 +596,7 @@ function updatePlayerStatuses() {
   if (player.poisonTimer > 0) {
     player.poisonTimer--;
     if (player.poisonTimer % 45 === 0) {
-      player.hp -= getCappedStatusTickDamage(1);
+      if (!(typeof debugState !== "undefined" && debugState.enabled && debugState.godMode)) player.hp -= getCappedStatusTickDamage(1);
       if (player.hp <= 0 && player.reviveAvailable) {
         player.reviveAvailable = false;
         player.hp = Math.max(1, Math.ceil(player.maxHp * 0.35));
@@ -787,7 +787,7 @@ function resolveDungeonEvent(eventId, action = "accept") {
     case "shrine": {
       const cost = Math.ceil(player.maxHp * 0.12);
       if (player.hp > cost + 1) {
-        player.hp -= cost;
+        if (!(typeof debugState !== "undefined" && debugState.enabled && debugState.godMode)) player.hp -= cost;
         player.damage += 10;
         player.finalDamageMultiplier *= 1.05;
         result = `제단에 생명력 ${cost}을 바쳤습니다. 공격력 +10, 최종 대미지 +5%`;

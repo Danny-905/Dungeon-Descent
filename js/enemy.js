@@ -169,7 +169,7 @@ function summonBossMinionWave(boss) {
 // ========================================
 
 function damagePlayer(amount, sourceEnemy = null, elemental = null) {
-  if (player.invincible > 0) return false;
+  if (player.invincible > 0 || (typeof debugState !== "undefined" && debugState.enabled && debugState.godMode)) return false;
   const reduced = Math.max(1, Math.ceil((amount - player.defense) * (1 - (player.damageReduction || 0))));
   player.hp -= reduced;
   player.invincible = 50;
