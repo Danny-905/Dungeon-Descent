@@ -26,7 +26,7 @@ const DEFAULT_META_PROGRESS = {
   discoveredEvents: [],
   unlockedAchievements: [],
   totalSynergies: 0,
-  upgrades: { vitality: 0, might: 0, fortune: 0, ward: 0, dash: 0 },
+  upgrades: { vitality: 0, might: 0, fortune: 0, ward: 0 },
   rebirths: 0
 };
 
@@ -44,7 +44,10 @@ function loadMetaProgress() {
       discoveredEvents: Array.isArray(saved.discoveredEvents) ? saved.discoveredEvents : [],
       unlockedAchievements: Array.isArray(saved.unlockedAchievements) ? saved.unlockedAchievements : [],
       totalSynergies: Number(saved.totalSynergies) || 0,
-      upgrades: { ...DEFAULT_META_PROGRESS.upgrades, ...(saved.upgrades || {}) },
+      upgrades: Object.fromEntries(Object.keys(DEFAULT_META_PROGRESS.upgrades).map((id) => [
+        id,
+        saved.upgrades?.[id] ?? DEFAULT_META_PROGRESS.upgrades[id]
+      ])),
       rebirths: Math.max(0, Number(saved.rebirths) || 0)
     };
   } catch (error) {
@@ -60,8 +63,7 @@ const META_UPGRADES = [
   { id: "vitality", name: "생명력 각인", icon: "❤️", description: "탐험 시작 시 최대 체력 +5", maxLevel: 5, cost: (level) => 12 + level * 10 },
   { id: "might", name: "전투의 각인", icon: "⚔️", description: "탐험 시작 시 공격력 +1", maxLevel: 5, cost: (level) => 15 + level * 12 },
   { id: "fortune", name: "황금의 각인", icon: "💰", description: "탐험 시작 골드 +10", maxLevel: 5, cost: (level) => 10 + level * 10 },
-  { id: "ward", name: "수호의 각인", icon: "🛡️", description: "탐험 시작 방어력 +1", maxLevel: 5, cost: (level) => 14 + level * 11 },
-  { id: "dash", name: "기동의 각인", icon: "💨", description: "회피 재사용 대기시간 -9프레임", maxLevel: 5, cost: (level) => 18 + level * 13 }
+  { id: "ward", name: "수호의 각인", icon: "🛡️", description: "탐험 시작 방어력 +1", maxLevel: 5, cost: (level) => 14 + level * 11 }
 ];
 
 function saveMetaProgress() {
@@ -341,7 +343,7 @@ function getMetaStartingBonuses() {
     damage: Number(metaProgress.upgrades.might) || 0,
     gold: (Number(metaProgress.upgrades.fortune) || 0) * 10,
     defense: Number(metaProgress.upgrades.ward) || 0,
-    dashCooldown: Math.max(60, 105 - (Number(metaProgress.upgrades.dash) || 0) * 9),
+    dashCooldown: 105,
     hpMultiplier: Math.pow(1.10, rebirths),
     damageMultiplier: Math.pow(1.10, rebirths),
     defenseMultiplier: Math.pow(1.05, rebirths)
