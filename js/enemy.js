@@ -6,6 +6,30 @@ function random(min, max) {
   return Math.random() * (max - min) + min;
 }
 
+// ========================================
+// 일반 적 공격 판정 범위
+// ========================================
+
+// 고칠 거면 여기서만 ㄱㄱ (render.js 예고 표시도 이 값 씀)
+// 한쪽만 바꾸면 "빨간 원 밖인데 맞음" 다시 생김 ;>
+const ENEMY_HITBOX = {
+  bruteSlamRadius: 92,
+  ghoulSwingRadius: 70,
+  ghoulSwingOffset: 15,
+  ghoulSwingHalfAngle: 0.55,
+  ghoulSwingArc: Math.PI * 0.9,
+  ghoulSwingDuration: 12,
+  runnerLungeDistance: 86,
+  runnerLungeHalfWidth: 15
+};
+
+// 망령 검 각도. 아렌 getSwordAngle 그대로 베낌 ㅇㅇ (약 162도 휘두름)
+function getGhoulSwingAngle(enemy) {
+  const duration = ENEMY_HITBOX.ghoulSwingDuration;
+  const progress = Math.max(0, Math.min(1, (duration - enemy.swingTimer) / (duration - 1)));
+  return enemy.specialAngle + (progress - 0.5) * ENEMY_HITBOX.ghoulSwingArc;
+}
+
 function chooseEnemyArchetype() {
   const biome = getCurrentBiome();
   const options = Object.values(ENEMY_ARCHETYPES).map((enemy) => {
@@ -373,11 +397,31 @@ function updateEnemies() {
       const progress = 1 - (enemy.lungeTimer - 1) / 12;
       enemy.x = enemy.lungeStartX + (enemy.lungeTargetX - enemy.lungeStartX) * progress;
       enemy.y = enemy.lungeStartY + (enemy.lungeTargetY - enemy.lungeStartY) * progress;
-      if (enemy.lungeTimer === 1 && Math.hypot(player.x - enemy.x, player.y - enemy.y) <= 34 + player.size / 2) {
-        damagePlayer(Math.round(enemy.damage * 1.35), enemy);
+      // 돌진 길 한복판에 서 있어도 안 맞았음;; (마지막 프레임만 판정했음)
+      // -> 매 프레임 검사, 한 번 맞으면 끝
+      if (!enemy.lungeHit && Math.hypot(player.x - enemy.x, player.y - enemy.y) <= ENEMY_HITBOX.runnerLungeHalfWidth + player.size / 2) {
+        enemy.lungeHit = damagePlayer(Math.round(enemy.damage * 1.35), enemy) !== false;
       }
       enemy.lungeTimer--;
       enemy.specialCooldown = Math.max(enemy.specialCooldown || 0, 1);
+    }
+
+    // 망령도 이제 아렌처럼 휘두름 (반월 검기 12프레임 동안 돌면서 판정, 한 번만 맞음)
+    if (enemy.swingTimer > 0) {
+      enemy.swingTimer--;
+      if (enemy.swingTimer > 0) {
+        const swingAngle = getGhoulSwingAngle(enemy);
+        const centerX = enemy.x + Math.cos(swingAngle) * ENEMY_HITBOX.ghoulSwingOffset;
+        const centerY = enemy.y + Math.sin(swingAngle) * ENEMY_HITBOX.ghoulSwingOffset;
+        const toPlayerX = player.x - centerX;
+        const toPlayerY = player.y - centerY;
+        const angleToPlayer = Math.atan2(toPlayerY, toPlayerX);
+        const swingDifference = Math.atan2(Math.sin(angleToPlayer - swingAngle), Math.cos(angleToPlayer - swingAngle));
+        const inReach = Math.hypot(toPlayerX, toPlayerY) <= ENEMY_HITBOX.ghoulSwingRadius + player.size / 2;
+        if (!enemy.swingHit && inReach && Math.abs(swingDifference) <= ENEMY_HITBOX.ghoulSwingHalfAngle) {
+          enemy.swingHit = damagePlayer(Math.round(enemy.damage * 1.35), enemy) !== false;
+        }
+      }
     }
 
     // 일반 적도 고유 특수 공격을 사용합니다. 준비 동작 중에는 이동하지 않으며,
@@ -385,30 +429,31 @@ function updateEnemies() {
     if (enemy.specialWindup > 0) {
       enemy.specialWindup--;
       if (enemy.specialWindup === 0) {
-        enemy.specialEffectTimer = 16;
         const type = enemy.archetypeId || "ghoul";
-        const attackAngle = enemy.specialAngle || Math.atan2(dy, dx);
+        const attackAngle = Number.isFinite(enemy.specialAngle) ? enemy.specialAngle : Math.atan2(dy, dx);
         const attackDx = player.x - enemy.x;
         const attackDy = player.y - enemy.y;
         const attackDistance = Math.hypot(attackDx, attackDy);
-        const angleDifference = Math.atan2(
-          Math.sin(Math.atan2(attackDy, attackDx) - attackAngle),
-          Math.cos(Math.atan2(attackDy, attackDx) - attackAngle)
-        );
         if (type === "brute") {
+          enemy.specialEffectTimer = 16;
+          enemy.slamX = enemy.x; enemy.slamY = enemy.y;
           // 묘지 파수꾼은 도약 후 착지 충격파를 일으킵니다.
-          if (attackDistance <= 132 + player.size / 2) damagePlayer(Math.round(enemy.damage * 1.55), enemy);
+          // 이전엔 판정이 원보다 컸음..? 원 밖인데 맞던 이유 (이제 둘 다 92)
+          if (attackDistance <= ENEMY_HITBOX.bruteSlamRadius + player.size / 2) damagePlayer(Math.round(enemy.damage * 1.55), enemy);
+          screenShake = Math.max(screenShake, 6);
         } else if (type === "ghoul") {
-          // 망령은 검을 휘두르는 부채꼴 베기를 사용합니다.
-          if (attackDistance <= 132 + player.size / 2 && Math.abs(angleDifference) <= 0.58) {
-            damagePlayer(Math.round(enemy.damage * 1.35), enemy);
-          }
+          // 여기선 휘두르기 시작만 함 (실제 판정은 위 swingTimer 블록)
+          enemy.specialAngle = attackAngle;
+          enemy.swingTimer = ENEMY_HITBOX.ghoulSwingDuration + 1;
+          enemy.swingHit = false;
         } else if (type === "runner") {
           // 순간이동 대신 예고한 방향으로 12프레임 동안 돌진합니다.
-          const targetX = Math.max(enemy.size / 2, Math.min(canvas.width - enemy.size / 2, enemy.x + Math.cos(attackAngle) * 86));
-          const targetY = Math.max(enemy.size / 2, Math.min(canvas.height - enemy.size / 2, enemy.y + Math.sin(attackAngle) * 86));
           enemy.lungeStartX = enemy.x; enemy.lungeStartY = enemy.y;
-          enemy.lungeTargetX = targetX; enemy.lungeTargetY = targetY; enemy.lungeTimer = 12;
+          // 패치 전 세이브엔 lungeEnd가 없음 -> 없으면 지금 위치 (안 그럼 NaN 돼서 적이 증발함)
+          enemy.lungeTargetX = Number.isFinite(enemy.lungeEndX) ? enemy.lungeEndX : enemy.x;
+          enemy.lungeTargetY = Number.isFinite(enemy.lungeEndY) ? enemy.lungeEndY : enemy.y;
+          enemy.lungeTimer = 12;
+          enemy.lungeHit = false;
         } else if (type === "cultist") {
           const aim = Math.atan2(enemy.specialTargetY - enemy.y, enemy.specialTargetX - enemy.x);
           for (let shot = -1; shot <= 1; shot++) {
@@ -426,6 +471,11 @@ function updateEnemies() {
       const canStartSpecial = isRangedEnemy || distance <= meleeAttackRange;
       if (enemy.specialCooldown <= 0 && canStartSpecial && enemy.lungeTimer <= 0) {
         enemy.specialAngle = Math.atan2(dy, dx);
+        if (enemy.archetypeId === "runner") {
+          const lungeDistance = ENEMY_HITBOX.runnerLungeDistance;
+          enemy.lungeEndX = Math.max(enemy.size / 2, Math.min(canvas.width - enemy.size / 2, enemy.x + Math.cos(enemy.specialAngle) * lungeDistance));
+          enemy.lungeEndY = Math.max(enemy.size / 2, Math.min(canvas.height - enemy.size / 2, enemy.y + Math.sin(enemy.specialAngle) * lungeDistance));
+        }
         enemy.specialTargetX = player.x;
         enemy.specialTargetY = player.y;
         enemy.specialWindup = enemy.archetypeId === "cultist" ? 38 : enemy.archetypeId === "shaman" ? 42 : 30;
@@ -466,7 +516,8 @@ function updateEnemies() {
           enemy.rangedCooldown = enemy.isElite ? 78 : 105;
         }
       }
-    } else if (enemy.specialWindup <= 0) {
+    } else if (enemy.specialWindup <= 0 && !(enemy.swingTimer > 0)) {
+      // 휘두르면서 쫓아오면 검기가 따라와서 못 피함 ㅠ (swing 중엔 멈춤)
       if (distance > 30) {
         enemy.x += (dx / distance) * enemy.speed;
         enemy.y += (dy / distance) * enemy.speed;
