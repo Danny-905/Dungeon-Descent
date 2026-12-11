@@ -863,6 +863,7 @@ function resolveDungeonEvent(eventId, action = "accept") {
 
 function registerEnemyDefeat(enemy) {
   playSound("enemyDeath");
+  createDeathEffect(enemy);
   const baseGold = enemy.isBoss ? 28 : enemy.isEventElite ? 18 : enemy.isElite ? 9 : 4;
   const earnedGold = Math.max(1, Math.round(baseGold * player.goldBonusMultiplier + player.flatGoldBonus));
   gold += earnedGold;
