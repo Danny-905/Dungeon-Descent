@@ -7,6 +7,7 @@ let hitEffects = [];
 
 // 화면 흔들림 시간
 let screenShake = 0;
+// 타격 순간 멈춤 프레임 (타격감)
 let hitStop = 0;
 
 
@@ -28,8 +29,8 @@ function createHitEffect(enemy, damage, critical = false) {
   // 적 피격 흔들림
   enemy.hitShake = 6;
 
-  // 화면 흔들림
-  screenShake = 5;
+  // 화면 흔들림 (더 센 흔들림은 덮어쓰지 않음)
+  screenShake = Math.max(screenShake, 5);
 
   // 피해 숫자 생성
   hitEffects.push({
@@ -64,9 +65,8 @@ function createHitEffect(enemy, damage, critical = false) {
 // ========================================
 
 function updateHitEffects() {
-  if (!gamePaused && !abilitySelecting && !shopSelecting && !eventSelecting && !routeSelecting && player.hurtFlash > 0) {
-    player.hurtFlash--;
-  }
+  // 피격 붉은 번쩍임 줄이기
+  if (player.hurtFlash > 0) player.hurtFlash--;
 
   // 적 체력바 부드럽게 감소
   enemies.forEach((enemy) => {
@@ -93,9 +93,6 @@ function updateHitEffects() {
 
   // 피해 숫자와 파티클 업데이트
   hitEffects.forEach((effect) => {
-    if ((effect.type === "deathShard" || effect.type === "deathRing") &&
-        (gamePaused || abilitySelecting || shopSelecting || eventSelecting || routeSelecting)) return;
-
     effect.life--;
 
     if (effect.type === "particle") {
@@ -123,8 +120,7 @@ function updateHitEffects() {
   hitEffects = hitEffects.filter((effect) => effect.life > 0);
 
   // 화면 흔들림 감소
-  if (screenShake > 0 && !gamePaused && !abilitySelecting && !shopSelecting &&
-      !eventSelecting && !routeSelecting) {
+  if (screenShake > 0) {
     screenShake *= 0.8;
 
     if (screenShake < 0.2) {
@@ -190,6 +186,16 @@ function drawHitEffects() {
   });
 }
 
+// 재시작/이어하기 때 이전 판 연출이 남지 않게 비움
+function clearVisualEffects() {
+  hitEffects = [];
+  screenShake = 0;
+  hitStop = 0;
+  floorTransition = 0;
+  player.hurtFlash = 0;
+}
+
+// 적 사망: 퍼지는 링 + 튀는 파편 (보스는 더 크게)
 function createDeathEffect(enemy) {
   const color = enemy.isBoss ? "#e879f9" : enemy.isElite ? "#ffb347" : "#c9a6e8";
   const count = enemy.isBoss ? 28 : enemy.isElite ? 16 : 10;

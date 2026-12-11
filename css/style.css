@@ -3103,7 +3103,6 @@ h3,
   text-align: left
 }
 
-.hp-meter { position: relative }
 #hpBarChip, #hpBarFill { position: absolute; left: 0; top: 0 }
 #hpBarChip { background: #ffe3ec; box-shadow: none; transition: width .5s ease .35s }
 @keyframes goldPulse {

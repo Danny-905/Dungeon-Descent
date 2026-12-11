@@ -1010,6 +1010,7 @@ function gameOver() {
 
 function restartGame() {
   floor = 1;
+  clearVisualEffects();
 
   gold = 0;
 
@@ -1389,6 +1390,7 @@ function resumeSavedRun() {
   level = Math.max(1, save.level|0); pendingLevelUps = 0; experience = save.experience|0; experienceToNextLevel = save.experienceToNextLevel || 50;
   bossKillsThisRun = save.bossKillsThisRun|0; selectedCharacterId = ["knight", "mage"].includes(save.characterId) ? save.characterId : "knight";
   Object.assign(player, save.player || {});
+  clearVisualEffects();
   if (!["knight", "mage"].includes(player.characterId)) player.characterId = selectedCharacterId;
   ownedRelics = (save.relicIds || []).map(id => relics.find(r => r.id === id)).filter(Boolean);
   runRecorded = false; routeSelecting = false; abilitySelecting = false; shopSelecting = false; eventSelecting = false;
@@ -1570,9 +1572,11 @@ nextFloorButton.addEventListener("click", function () {
 
 function gameLoop() {
   updateGameBGM();
-  if (hitStop > 0 && !gamePaused && !abilitySelecting && !shopSelecting && !eventSelecting && !routeSelecting) {
-    hitStop--;
-  } else {
+  // 타격 멈춤 + 새 층 페이드가 진할 때는 시뮬레이션 정지 (선택 화면에선 멈춤만 소진)
+  const selecting = abilitySelecting || shopSelecting || eventSelecting || routeSelecting;
+  const frozen = !gamePaused && !selecting && (hitStop > 0 || floorTransition > 15);
+  if (hitStop > 0 && !gamePaused) hitStop--;
+  if (!frozen) {
     update();
     if (gameRunning && !gamePaused && !runRecorded && ++autosaveFrameCounter >= 600) { autosaveFrameCounter = 0; saveActiveRun(); }
   }
