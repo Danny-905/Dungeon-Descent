@@ -61,6 +61,93 @@ function drawMeleeTelegraph(path, fillPath, urgent, pulse, progress) {
   ctx.restore();
 }
 
+function drawDebugHitboxes() {
+  ctx.save();
+  ctx.lineWidth = 1;
+
+  ctx.strokeStyle = "cyan";
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, player.size / 2, 0, Math.PI * 2);
+  ctx.stroke();
+
+  if (player.attacking) {
+    const rangeScale = player.attackRange / 90;
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    if (player.attackStyle === "bolt") {
+      const angle = Number.isFinite(player.attackAngle) ? player.attackAngle : getFacingAngle();
+      const length = 168 * rangeScale;
+      const halfWidth = 17 * rangeScale;
+      ctx.rotate(angle);
+      ctx.strokeRect(0, -halfWidth, length, halfWidth * 2);
+    } else {
+      const angle = getSwordAngle();
+      const centerX = Math.cos(angle) * 15;
+      const centerY = Math.sin(angle) * 15;
+      const radius = 55 * rangeScale * (player.attackRangeMultiplier || 1);
+      ctx.translate(centerX, centerY);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, radius, -0.55, 0.55);
+      ctx.closePath();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  enemies.forEach((enemy) => {
+    ctx.strokeStyle = enemy.isBoss ? "magenta" : "yellow";
+    ctx.beginPath();
+    ctx.arc(enemy.x, enemy.y, enemy.size / 2, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const archetype = ENEMY_ARCHETYPES[enemy.archetypeId] || ENEMY_ARCHETYPES.ghoul;
+    if (!enemy.isBoss && !archetype.ranged && !archetype.healer) {
+      const contactRadius = Math.max(22, (enemy.size + player.size) / 2 + 12);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(enemy.x, enemy.y, contactRadius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (!enemy.isBoss && enemy.archetypeId === "ghoul" && enemy.swingTimer > 0) {
+      const angle = getGhoulSwingAngle(enemy);
+      const centerX = enemy.x + Math.cos(angle) * ENEMY_HITBOX.ghoulSwingOffset;
+      const centerY = enemy.y + Math.sin(angle) * ENEMY_HITBOX.ghoulSwingOffset;
+      ctx.strokeStyle = "red";
+      ctx.beginPath();
+      ctx.moveTo(centerX, centerY);
+      ctx.arc(centerX, centerY, ENEMY_HITBOX.ghoulSwingRadius, angle - ENEMY_HITBOX.ghoulSwingHalfAngle, angle + ENEMY_HITBOX.ghoulSwingHalfAngle);
+      ctx.closePath();
+      ctx.stroke();
+    }
+
+    if (!enemy.isBoss && enemy.archetypeId === "brute" && enemy.specialWindup > 0) {
+      ctx.strokeStyle = "red";
+      ctx.beginPath();
+      ctx.arc(enemy.x, enemy.y, ENEMY_HITBOX.bruteSlamRadius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  });
+
+  ctx.strokeStyle = "orange";
+  enemyProjectiles.forEach((projectile) => {
+    ctx.beginPath();
+    ctx.arc(projectile.x, projectile.y, projectile.size, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+
+  ctx.fillStyle = "cyan";
+  ctx.font = "bold 12px Arial";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.fillText("DEBUG HITBOX", 20, 20);
+  ctx.restore();
+}
+
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -616,6 +703,8 @@ function draw() {
 
     6
   );
+
+  if (typeof debugState !== "undefined" && debugState.enabled && debugState.hitboxes) drawDebugHitboxes();
 
   ctx.restore();
 }
