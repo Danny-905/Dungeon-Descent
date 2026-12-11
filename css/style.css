@@ -3238,6 +3238,7 @@ button:active:not(.menu-action),
   .menu-action:active {
     transform: none;
   }
+}
 
 @keyframes hudPop {
   0% { transform: scale(1.35); color: #f3e3ff; text-shadow: 0 0 12px #c08cff }
