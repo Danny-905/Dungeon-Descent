@@ -262,6 +262,7 @@ function returnToMainMenu() {
   if (idle) idle.style.display = "block";
   mainMenuOverlay.style.display = "flex";
   renderCharacterSelection();
+  updateGameBGM();
 }
 
 function saveAndReturnToMenu() { saveActiveRun(); returnToMainMenu(); }
@@ -273,6 +274,7 @@ function resumeGame() {
   pauseOverlay.style.display = "none";
   const idle = document.getElementById("pauseIdle");
   if (idle) idle.style.display = "block";
+  updateGameBGM();
 }
 
 document.addEventListener("keydown", function (e) {
@@ -288,6 +290,7 @@ document.addEventListener("keydown", function (e) {
     resumeGame();
   } else if (gameRunning) {
     openPauseMenu();
+    updateGameBGM();
   }
 });
 
@@ -980,6 +983,7 @@ function gameOver() {
   ).textContent = `Floor ${floor} · ${kills}명 처치 · 보스 ${bossKillsThisRun}마리 · ${gold} Gold · 영혼 파편 +${lastRunShardReward}`;
 
   document.getElementById("gameOver").style.display = "flex";
+  updateGameBGM();
   playSound("gameOver");
 }
 
@@ -1387,6 +1391,7 @@ function resumeSavedRun() {
     createEnemies();
     createItems();
   }
+  updateGameBGM();
   updateRelicInventory(); updateUI();
   const idle = document.getElementById("pauseIdle"); if (idle) idle.style.display = "block";
   saveActiveRun();
@@ -1547,6 +1552,7 @@ nextFloorButton.addEventListener("click", function () {
 // ========================================
 
 function gameLoop() {
+  updateGameBGM();
   update();
   if (gameRunning && !gamePaused && !runRecorded && ++autosaveFrameCounter >= 600) { autosaveFrameCounter = 0; saveActiveRun(); }
 
