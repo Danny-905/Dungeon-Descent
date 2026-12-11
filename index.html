@@ -122,7 +122,7 @@
       </section>
       <div id="synergyTooltip" class="synergy-tooltip" role="tooltip"></div>
 
-      <div class="right-footer"><span>BUILD 0.11.25</span><span>✦</span><span>DESCEND DEEPER</span></div>
+      <div class="right-footer"><button type="button" class="build-notes-button" onclick="document.getElementById('updateNotesOverlay').style.display='flex'">BUILD 0.11.25</button><span>✦</span><span>DESCEND DEEPER</span></div>
     </aside>
   </div>
 
@@ -180,6 +180,23 @@
 
   <!-- META MENU -->
   <div id="metaOverlay" class="screen-overlay meta-overlay" style="display:none;"><div class="screen-box meta-box"><h1>✦ 영혼의 기록</h1><p>탐험에서 모은 영혼 파편으로 영구적인 힘을 개방하세요.</p><div id="metaSummary" class="meta-summary"></div><div id="metaUpgrades" class="meta-upgrades"></div><div id="metaUnlocks" class="meta-unlocks"></div><button class="secondary-menu-button" onclick="closeMetaMenu()">돌아가기</button></div></div>
+
+  <div id="updateNotesOverlay" class="screen-overlay update-notes-overlay" style="display:none;" role="dialog" aria-modal="true" aria-label="업데이트 내역">
+    <div class="screen-box">
+      <h1>📜 업데이트 내역</h1>
+      <ul>
+        <li>망령이 아렌처럼 회전하는 검기로 공격합니다.</li>
+        <li>묘지 파수꾼의 공격 범위가 바닥에 고정되고, 표시된 원과 실제 판정이 같아졌습니다.</li>
+        <li>모든 근접 적의 공격 예고 범위와 실제 판정을 일치시켰습니다.</li>
+        <li>이동하는 방향에 맞춰 캐릭터가 좌우를 바라봅니다.</li>
+        <li>탐험과 보스전에 서로 다른 BGM이 재생됩니다.</li>
+        <li>영구 강화 '기동의 각인'이 삭제되었습니다.</li>
+        <li>일시정지 메뉴 버튼의 크기와 정렬을 통일했습니다.</li>
+        <li>보스가 주는 피해가 절반으로 줄었습니다.</li>
+      </ul>
+      <button class="secondary-menu-button" onclick="document.getElementById('updateNotesOverlay').style.display='none'">돌아가기</button>
+    </div>
+  </div>
 
   <!-- CODEX MENU -->
   <div id="codexOverlay" class="screen-overlay codex-overlay" style="display:none;"><div class="screen-box codex-box"><div class="codex-header"><div><div class="modal-kicker">DUNGEON ARCHIVES</div><h1>📖 탐험가의 도감</h1><p>던전에서 발견한 유물과 마주친 적, 달성한 업적을 기록합니다.</p></div><button class="codex-close" type="button" aria-label="도감 닫기" onclick="closeCodexMenu()">×</button></div><div id="codexContent" class="codex-content"></div></div></div>
