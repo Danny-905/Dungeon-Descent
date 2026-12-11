@@ -173,6 +173,10 @@ function damagePlayer(amount, sourceEnemy = null, elemental = null) {
   const reduced = Math.max(1, Math.ceil((amount - player.defense) * (1 - (player.damageReduction || 0))));
   player.hp -= reduced;
   player.invincible = 50;
+  hitStop = Math.max(hitStop, 6);
+  screenShake = Math.max(screenShake, 8);
+  player.hurtFlash = 14;
+  hitEffects.push({ x: player.x, y: player.y - player.size, damage: reduced, critical: true, playerHit: true, life: 40, maxLife: 40 });
   playSound("playerHurt");
 
   if (elemental === "fire") {

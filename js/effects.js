@@ -7,6 +7,7 @@ let hitEffects = [];
 
 // 화면 흔들림 시간
 let screenShake = 0;
+let hitStop = 0;
 
 
 // ========================================
@@ -14,6 +15,8 @@ let screenShake = 0;
 // ========================================
 
 function createHitEffect(enemy, damage, critical = false) {
+  hitStop = Math.max(hitStop, critical ? 5 : 3);
+
   // 적의 체력바 애니메이션을 위한 초기값
   if (enemy.displayHp === undefined) {
     enemy.displayHp = enemy.hp + damage;
@@ -61,6 +64,10 @@ function createHitEffect(enemy, damage, critical = false) {
 // ========================================
 
 function updateHitEffects() {
+  if (!gamePaused && !abilitySelecting && !shopSelecting && !eventSelecting && !routeSelecting && player.hurtFlash > 0) {
+    player.hurtFlash--;
+  }
+
   // 적 체력바 부드럽게 감소
   enemies.forEach((enemy) => {
     if (enemy.displayHp === undefined) {
@@ -138,7 +145,7 @@ function drawHitEffects() {
       ctx.font = "bold 16px Arial";
       ctx.textAlign = "center";
       ctx.lineWidth = 3;
-      ctx.strokeStyle = effect.critical ? "#3b080d" : "#3b1010";
+      ctx.strokeStyle = effect.playerHit ? "#2a0606" : effect.critical ? "#3b080d" : "#3b1010";
 
       ctx.strokeText(
         "-" + effect.damage,
@@ -147,7 +154,7 @@ function drawHitEffects() {
       );
 
       // 피해 숫자
-      ctx.fillStyle = effect.critical ? "#ff3b4f" : "#fff1a8";
+      ctx.fillStyle = effect.playerHit ? "#ff6b6b" : effect.critical ? "#ff3b4f" : "#fff1a8";
 
       ctx.fillText(
         "-" + effect.damage,
