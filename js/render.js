@@ -688,6 +688,18 @@ function draw() {
   ctx.beginPath(); ctx.ellipse(player.x, player.y + player.size * 0.42, player.size * 0.48, player.size * 0.18, 0, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 
+  if ((player.hurtFlash || 0) > 0) {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const hurtAlpha = player.hurtFlash / 14 * 0.35;
+    const hurtFlash = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, Math.min(canvas.width, canvas.height) * 0.3, canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) * 0.72);
+    hurtFlash.addColorStop(0, "rgba(255,40,40,0)");
+    hurtFlash.addColorStop(1, `rgba(255,40,40,${hurtAlpha})`);
+    ctx.fillStyle = hurtFlash;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+  }
+
   if (player.hp / player.maxHp < 0.3) {
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);

@@ -1553,8 +1553,12 @@ nextFloorButton.addEventListener("click", function () {
 
 function gameLoop() {
   updateGameBGM();
-  update();
-  if (gameRunning && !gamePaused && !runRecorded && ++autosaveFrameCounter >= 600) { autosaveFrameCounter = 0; saveActiveRun(); }
+  if (hitStop > 0 && !gamePaused && !abilitySelecting && !shopSelecting && !eventSelecting && !routeSelecting) {
+    hitStop--;
+  } else {
+    update();
+    if (gameRunning && !gamePaused && !runRecorded && ++autosaveFrameCounter >= 600) { autosaveFrameCounter = 0; saveActiveRun(); }
+  }
 
   draw();
 
