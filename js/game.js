@@ -65,6 +65,7 @@ let activatedSynergies = new Set();
 
 // 다음 층 카운트다운
 let floorCountdownActive = false;
+let floorTransition = 0;
 let floorCountdownTime = 2;
 // 카운트다운 종료 후 상점으로 갈지 여부
 let countdownToShop = false;
@@ -413,6 +414,7 @@ function nextFloor() {
   }
 
   floor++;
+  floorTransition = 40;
   try { localStorage.removeItem(RUN_SAVE_KEY); } catch(e) {}
   floorEventHandled = false;
   eventEncounterCompleted = false;

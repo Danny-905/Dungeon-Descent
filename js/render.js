@@ -237,6 +237,12 @@ function draw() {
   ctx.fillStyle = "rgba(5,3,10,0.58)"; ctx.fillRect(0, 0, canvas.width, 16); ctx.fillRect(0, canvas.height - 16, canvas.width, 16); ctx.fillRect(0, 0, 16, canvas.height); ctx.fillRect(canvas.width - 16, 0, 16, canvas.height);
   ctx.strokeStyle = "rgba(145,112,162,0.48)"; ctx.lineWidth = 3; ctx.strokeRect(7, 7, canvas.width - 14, canvas.height - 14);
 
+  const playerLight = ctx.createRadialGradient(player.x, player.y, 60, player.x, player.y, 300);
+  playerLight.addColorStop(0, "rgba(255,214,150,0.07)");
+  playerLight.addColorStop(0.55, "rgba(0,0,0,0)");
+  playerLight.addColorStop(1, "rgba(3,2,9,0.38)");
+  ctx.fillStyle = playerLight; ctx.fillRect(0, 0, canvas.width, canvas.height);
+
   // ====================================
   // 보스별 공격 경고 영역
   // ====================================
@@ -795,6 +801,25 @@ function draw() {
   );
 
   if (typeof debugState !== "undefined" && debugState.enabled && debugState.hitboxes) drawDebugHitboxes();
+
+  if (typeof floorTransition !== "undefined" && floorTransition > 0) {
+    const a = floorTransition / 40;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = `rgba(5,3,10,${a})`;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (a > 0.25) {
+      ctx.globalAlpha = a;
+      ctx.fillStyle = "#e9d8ff";
+      ctx.font = "bold 34px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(`지하 ${floor}층`, canvas.width / 2, canvas.height / 2);
+    }
+    ctx.restore();
+    if (!gamePaused && !abilitySelecting && !shopSelecting && !eventSelecting && !routeSelecting) floorTransition -= 1;
+  }
 
   ctx.restore();
 }
