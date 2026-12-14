@@ -65,6 +65,7 @@ let activatedSynergies = new Set();
 
 // 다음 층 카운트다운
 let floorCountdownActive = false;
+let floorTransition = 0;
 let floorCountdownTime = 2;
 // 카운트다운 종료 후 상점으로 갈지 여부
 let countdownToShop = false;
@@ -413,6 +414,7 @@ function nextFloor() {
   }
 
   floor++;
+  floorTransition = 40;
   try { localStorage.removeItem(RUN_SAVE_KEY); } catch(e) {}
   floorEventHandled = false;
   eventEncounterCompleted = false;
@@ -863,6 +865,7 @@ function resolveDungeonEvent(eventId, action = "accept") {
 
 function registerEnemyDefeat(enemy) {
   playSound("enemyDeath");
+  createDeathEffect(enemy);
   const baseGold = enemy.isBoss ? 28 : enemy.isEventElite ? 18 : enemy.isElite ? 9 : 4;
   const earnedGold = Math.max(1, Math.round(baseGold * player.goldBonusMultiplier + player.flatGoldBonus));
   gold += earnedGold;
@@ -896,11 +899,26 @@ function onEnemyKilled(enemy) {
 // UI 업데이트
 // ========================================
 
+let lastShownGold = null;
+let lastShownLevel = null;
+let lastShownFloor = null;
+
+// 클래스 뺐다 다시 넣어서 CSS 애니메이션 재생
+function replayAnimation(el, className) {
+  if (!el) return;
+  el.classList.remove(className);
+  void el.offsetWidth;
+  el.classList.add(className);
+}
+
 function updateUI() {
   const currentHp = Math.max(0, Math.ceil(player.hp));
   const hpBarFill = document.getElementById("hpBarFill");
+  const hpBarChip = document.getElementById("hpBarChip");
   const hpBarText = document.getElementById("hpBarText");
-  if (hpBarFill) hpBarFill.style.width = `${Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100))}%`;
+  const hpPercent = `${Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100))}%`;
+  if (hpBarFill) hpBarFill.style.width = hpPercent;
+  if (hpBarChip) hpBarChip.style.width = hpPercent;
   if (hpBarText) hpBarText.textContent = `${currentHp} / ${player.maxHp}`;
 
   const statValues = {
@@ -920,6 +938,12 @@ function updateUI() {
   document.getElementById("floor").textContent = `지하 ${floor}층`;
   const mapFloor = document.getElementById("mapFloor");
   if (mapFloor) mapFloor.textContent = `${String(floor).padStart(2, "0")}F`;
+  // 층 내려가면 층 표시 팝
+  if (lastShownFloor !== null && floor > lastShownFloor) {
+    replayAnimation(document.getElementById("floor"), "hud-pop");
+    replayAnimation(mapFloor, "hud-pop");
+  }
+  lastShownFloor = floor;
   const portrait = document.getElementById("heroPortrait");
   if (portrait) portrait.src = `images/characters/${player.characterId || "knight"}.png`;
   const heroName = document.getElementById("heroName");
@@ -932,13 +956,26 @@ function updateUI() {
   const biomeElement = document.getElementById("biomeName");
   if (biomeElement) biomeElement.textContent = getCurrentBiome().name;
 
-  document.getElementById("gold").textContent = `🪙 ${gold}`;
+  const goldElement = document.getElementById("gold");
+  if (goldElement) {
+    goldElement.textContent = `🪙 ${gold}`;
+    if (lastShownGold !== null && gold > lastShownGold) {
+      replayAnimation(goldElement, "gold-pulse");
+    }
+  }
+  lastShownGold = gold;
 
   document.getElementById("kills").textContent = `☠ ${kills}`;
   const levelElement = document.getElementById("level");
   if (levelElement) {
     levelElement.textContent = `Lv. ${level}`;
   }
+  // 레벨업: Lv 팝 + XP바 번쩍
+  if (lastShownLevel !== null && level > lastShownLevel) {
+    replayAnimation(levelElement, "hud-pop");
+    replayAnimation(document.getElementById("xpBarWrap"), "xp-flash");
+  }
+  lastShownLevel = level;
 
   // 경험치 바: 현재 레벨에서 다음 레벨까지의 경험치 비율 표시
   const xpBarFill = document.getElementById("xpBarFill");
@@ -993,6 +1030,7 @@ function gameOver() {
 
 function restartGame() {
   floor = 1;
+  clearVisualEffects();
 
   gold = 0;
 
@@ -1372,6 +1410,7 @@ function resumeSavedRun() {
   level = Math.max(1, save.level|0); pendingLevelUps = 0; experience = save.experience|0; experienceToNextLevel = save.experienceToNextLevel || 50;
   bossKillsThisRun = save.bossKillsThisRun|0; selectedCharacterId = ["knight", "mage"].includes(save.characterId) ? save.characterId : "knight";
   Object.assign(player, save.player || {});
+  clearVisualEffects();
   if (!["knight", "mage"].includes(player.characterId)) player.characterId = selectedCharacterId;
   ownedRelics = (save.relicIds || []).map(id => relics.find(r => r.id === id)).filter(Boolean);
   runRecorded = false; routeSelecting = false; abilitySelecting = false; shopSelecting = false; eventSelecting = false;
@@ -1553,8 +1592,14 @@ nextFloorButton.addEventListener("click", function () {
 
 function gameLoop() {
   updateGameBGM();
-  update();
-  if (gameRunning && !gamePaused && !runRecorded && ++autosaveFrameCounter >= 600) { autosaveFrameCounter = 0; saveActiveRun(); }
+  // 타격 멈춤 + 새 층 페이드가 진할 때는 시뮬레이션 정지 (선택 화면에선 멈춤만 소진)
+  const selecting = abilitySelecting || shopSelecting || eventSelecting || routeSelecting;
+  const frozen = !gamePaused && !selecting && (hitStop > 0 || floorTransition > 15);
+  if (hitStop > 0 && !gamePaused) hitStop--;
+  if (!frozen) {
+    update();
+    if (gameRunning && !gamePaused && !runRecorded && ++autosaveFrameCounter >= 600) { autosaveFrameCounter = 0; saveActiveRun(); }
+  }
 
   draw();
 

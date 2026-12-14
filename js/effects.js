@@ -7,6 +7,8 @@ let hitEffects = [];
 
 // 화면 흔들림 시간
 let screenShake = 0;
+// 타격 순간 멈춤 프레임 (타격감)
+let hitStop = 0;
 
 
 // ========================================
@@ -14,6 +16,8 @@ let screenShake = 0;
 // ========================================
 
 function createHitEffect(enemy, damage, critical = false) {
+  hitStop = Math.max(hitStop, critical ? 5 : 3);
+
   // 적의 체력바 애니메이션을 위한 초기값
   if (enemy.displayHp === undefined) {
     enemy.displayHp = enemy.hp + damage;
@@ -25,8 +29,8 @@ function createHitEffect(enemy, damage, critical = false) {
   // 적 피격 흔들림
   enemy.hitShake = 6;
 
-  // 화면 흔들림
-  screenShake = 5;
+  // 화면 흔들림 (더 센 흔들림은 덮어쓰지 않음)
+  screenShake = Math.max(screenShake, 5);
 
   // 피해 숫자 생성
   hitEffects.push({
@@ -61,6 +65,9 @@ function createHitEffect(enemy, damage, critical = false) {
 // ========================================
 
 function updateHitEffects() {
+  // 피격 붉은 번쩍임 줄이기
+  if (player.hurtFlash > 0) player.hurtFlash--;
+
   // 적 체력바 부드럽게 감소
   enemies.forEach((enemy) => {
     if (enemy.displayHp === undefined) {
@@ -95,6 +102,14 @@ function updateHitEffects() {
       // 파티클이 점점 느려짐
       effect.vx *= 0.92;
       effect.vy *= 0.92;
+    } else if (effect.type === "deathShard") {
+      effect.x += effect.vx;
+      effect.y += effect.vy;
+      effect.vx *= 0.9;
+      effect.vy *= 0.9;
+      effect.vy += 0.06;
+    } else if (effect.type === "deathRing") {
+      effect.radius += (effect.maxRadius - effect.radius) * 0.25;
     } else {
       // 피해 숫자는 위로 떠오름
       effect.y -= 0.8;
@@ -133,12 +148,23 @@ function drawHitEffects() {
       ctx.beginPath();
       ctx.arc(effect.x, effect.y, 3, 0, Math.PI * 2);
       ctx.fill();
+    } else if (effect.type === "deathShard") {
+      ctx.fillStyle = effect.color;
+      ctx.translate(effect.x, effect.y);
+      ctx.rotate(Math.atan2(effect.vy, effect.vx));
+      ctx.fillRect(-effect.size / 2, -effect.size / 2, effect.size, effect.size);
+    } else if (effect.type === "deathRing") {
+      ctx.lineWidth = 3 * alpha;
+      ctx.strokeStyle = effect.color;
+      ctx.beginPath();
+      ctx.arc(effect.x, effect.y, effect.radius, 0, Math.PI * 2);
+      ctx.stroke();
     } else {
       // 피해 숫자 외곽
       ctx.font = "bold 16px Arial";
       ctx.textAlign = "center";
       ctx.lineWidth = 3;
-      ctx.strokeStyle = effect.critical ? "#3b080d" : "#3b1010";
+      ctx.strokeStyle = effect.playerHit ? "#2a0606" : effect.critical ? "#3b080d" : "#3b1010";
 
       ctx.strokeText(
         "-" + effect.damage,
@@ -147,7 +173,7 @@ function drawHitEffects() {
       );
 
       // 피해 숫자
-      ctx.fillStyle = effect.critical ? "#ff3b4f" : "#fff1a8";
+      ctx.fillStyle = effect.playerHit ? "#ff6b6b" : effect.critical ? "#ff3b4f" : "#fff1a8";
 
       ctx.fillText(
         "-" + effect.damage,
@@ -158,4 +184,50 @@ function drawHitEffects() {
 
     ctx.restore();
   });
+}
+
+// 재시작/이어하기 때 이전 판 연출이 남지 않게 비움
+function clearVisualEffects() {
+  hitEffects = [];
+  screenShake = 0;
+  hitStop = 0;
+  floorTransition = 0;
+  player.hurtFlash = 0;
+}
+
+// 적 사망: 퍼지는 링 + 튀는 파편 (보스는 더 크게)
+function createDeathEffect(enemy) {
+  const color = enemy.isBoss ? "#e879f9" : enemy.isElite ? "#ffb347" : "#c9a6e8";
+  const count = enemy.isBoss ? 28 : enemy.isElite ? 16 : 10;
+
+  hitEffects.push({
+    type: "deathRing",
+    x: enemy.x,
+    y: enemy.y,
+    radius: enemy.size * 0.5,
+    maxRadius: enemy.size * (enemy.isBoss ? 2.6 : 1.6),
+    color,
+    life: 22,
+    maxLife: 22
+  });
+
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * (enemy.isBoss ? 4.5 : 2.5) + 1.5;
+    const life = Math.floor(Math.random() * 13) + 24;
+
+    hitEffects.push({
+      type: "deathShard",
+      x: enemy.x,
+      y: enemy.y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      size: Math.random() * 2 + 2,
+      color,
+      life,
+      maxLife: life
+    });
+  }
+
+  screenShake = Math.max(screenShake, enemy.isBoss ? 14 : 4);
 }
