@@ -189,6 +189,7 @@ function startDash() {
   player.dashX = length ? dx / length : Math.cos(angle);
   player.dashY = length ? dy / length : Math.sin(angle);
   player.dashTimer = 10;
+  dashTrail.length = 0;
   player.dashCooldown = player.dashCooldownMax || 105;
 }
 
@@ -231,8 +232,12 @@ function updatePlayer() {
     dy *= 0.707;
   }
 
+  // 일시정지와 타격 정지 중에는 잔상도 멈춘다.
+  for (const point of dashTrail) point.age++;
+  if (dashTrail[0]?.age >= 10) dashTrail.shift();
   if (player.dashCooldown > 0) player.dashCooldown--;
   if (player.dashTimer > 0) {
+    dashTrail.push({ x: player.x, y: player.y, age: 0, frame: 10 - player.dashTimer });
     player.x += (player.dashX || 0) * 8.5;
     player.y += (player.dashY || 0) * 8.5;
     player.dashTimer--;
@@ -254,6 +259,12 @@ function updatePlayer() {
     player.size,
     Math.min(canvas.height - player.size, player.y)
   );
+
+  const dash = dashTrail[dashTrail.length - 1];
+  if (dash && dash.age === 0) {
+    dash.endX = player.x;
+    dash.endY = player.y;
+  }
 
   // 공격 쿨타임
 

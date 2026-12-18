@@ -148,8 +148,73 @@ function drawDebugHitboxes() {
   ctx.restore();
 }
 
-// 대시 잔상은 6개까지만 남김 (프레임당 위치 저장)
-const playerDashTrail = [];
+function drawDashPose(x, y, frame, lean) {
+  const isKnight = player.characterId !== "mage";
+  const flip = Math.abs(player.dashX) > 0.01 ? player.dashX < 0 : player.facing === "left";
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.transform(1, 0, -player.dashX * lean * 0.32, 1 - lean * 0.14, 0, lean * 2);
+  const rendered = drawPixelSprite(isKnight ? "player_knight" : "player_mage",
+    Math.floor(frame / 3) % 4, -32, -32, 64, 64, flip, isKnight ? 1 : 0);
+  ctx.restore();
+  return rendered;
+}
+
+function drawDashTrail() {
+  if (!dashTrail.length) return;
+  const start = dashTrail[0];
+  const end = dashTrail[dashTrail.length - 1];
+  const color = player.characterId === "mage" ? "#cf91ff" : "#58e5ff";
+  const fade = 1 - end.age / 10;
+  ctx.save();
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 5;
+  for (const point of dashTrail) {
+    if (point.frame % 3 || point.age < 1) continue;
+    ctx.globalAlpha = (1 - point.age / 10) * 0.45;
+    drawDashPose(point.x, point.y, point.frame, 1);
+  }
+
+  // 벽에 막히면 실제 이동한 거리만큼만 궤적을 그린다.
+  const dx = end.endX - start.x;
+  const dy = end.endY - start.y;
+  const length = Math.hypot(dx, dy);
+  ctx.translate(start.x, start.y);
+  ctx.rotate(Math.atan2(dy, dx));
+  ctx.strokeStyle = color;
+  if (start.frame === 0) {
+    ctx.globalAlpha = 1 - start.age / 10;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 4 + start.age, 9 + start.age * 2, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  if (length > 6) {
+    const glow = ctx.createLinearGradient(0, 0, length, 0);
+    glow.addColorStop(0, "transparent");
+    glow.addColorStop(0.7, color);
+    glow.addColorStop(1, "#ffffff");
+    ctx.fillStyle = glow;
+    for (const offset of [-13, -5, 3, 11]) {
+      const tip = length - Math.abs(offset) * 0.5;
+      ctx.globalAlpha = fade * (Math.abs(offset) > 8 ? 0.85 : 0.55);
+      ctx.beginPath();
+      ctx.moveTo(0, offset * 1.4);
+      ctx.lineTo(tip, offset - 1.5);
+      ctx.lineTo(tip, offset + 1.5);
+      ctx.fill();
+    }
+    ctx.fillStyle = color;
+    for (const point of dashTrail) {
+      const side = point.frame % 2 ? 1 : -1;
+      const size = 3 - point.age * 0.2;
+      ctx.globalAlpha = (1 - point.age / 10) * 0.9;
+      ctx.fillRect(Math.hypot(point.x - start.x, point.y - start.y), side * (8 + point.age * 2), size, size);
+    }
+  }
+  ctx.restore();
+}
 
 function drawDashGauge(hpY) {
   const cooldown = player.dashCooldown || 0;
@@ -715,19 +780,7 @@ function draw() {
   // 플레이어
   // ====================================
 
-  if (player.dashTimer > 0) {
-    playerDashTrail.push({ x: player.x, y: player.y });
-    if (playerDashTrail.length > 6) playerDashTrail.shift();
-  } else {
-    playerDashTrail.length = 0;
-  }
-  playerDashTrail.forEach((point, index) => {
-    ctx.save();
-    ctx.globalAlpha = ((index + 1) / playerDashTrail.length) * 0.32;
-    ctx.fillStyle = "#67e8f9";
-    ctx.beginPath(); ctx.arc(point.x, point.y, player.size * 0.22, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  });
+  drawDashTrail();
 
   ctx.save();
   ctx.fillStyle = "rgba(0,0,0,0.3)";
@@ -758,7 +811,10 @@ function draw() {
     ctx.restore();
   }
 
-  if (player.invincible % 10 < 5) {
+  const dash = dashTrail[dashTrail.length - 1];
+  const leaning = dash && dash.age < 3 && !player.attacking &&
+    drawDashPose(player.x, player.y, dash.frame, 1 - dash.age / 3);
+  if (!leaning && player.invincible % 10 < 5) {
     const animationClock = gamePaused ? 0 : Date.now();
     const isKnight = (player.characterId || "knight") === "knight";
     let spriteFrame = 0;

@@ -187,7 +187,10 @@ function drawHitEffects() {
 }
 
 // 재시작/이어하기 때 이전 판 연출이 남지 않게 비움
+const dashTrail = [];
+
 function clearVisualEffects() {
+  dashTrail.length = 0;
   hitEffects = [];
   screenShake = 0;
   hitStop = 0;

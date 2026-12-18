@@ -494,6 +494,7 @@ function nextFloor() {
 
   // 플레이어 위치 초기화
   // 보스 층에서는 아래쪽 중앙, 일반 층에서는 기존 중앙 위치
+  dashTrail.length = 0;
   player.x = 400;
 
   player.y = floor % 5 === 0 ? 400 : 250;
