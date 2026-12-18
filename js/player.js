@@ -180,6 +180,18 @@ function checkSwordHit() {
 // 플레이어 이동
 // ========================================
 
+function startDash() {
+  if (player.dashCooldown > 0 || player.dashTimer > 0) return;
+  const dx = Number(!!keys[keyBinds.right]) - Number(!!keys[keyBinds.left]);
+  const dy = Number(!!keys[keyBinds.down]) - Number(!!keys[keyBinds.up]);
+  const length = Math.hypot(dx, dy);
+  const angle = getFacingAngle(player.facing || player.direction);
+  player.dashX = length ? dx / length : Math.cos(angle);
+  player.dashY = length ? dy / length : Math.sin(angle);
+  player.dashTimer = 10;
+  player.dashCooldown = player.dashCooldownMax || 105;
+}
+
 function updatePlayer() {
   if (abilitySelecting || shopSelecting || eventSelecting || routeSelecting) {
     return;

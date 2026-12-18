@@ -56,7 +56,7 @@ document.addEventListener("keydown", event => {
   if (["Escape", "Tab"].includes(event.key)) { pendingKeyBind = null; renderKeyBindings(); return; }
   const value = event.key.toLowerCase();
   const duplicate = Object.entries(keyBinds).find(([name, key]) => name !== pendingKeyBind && key === value);
-  if (duplicate) { const button = document.querySelector(`[data-bind="${pendingKeyBind}"]`); if (button) button.textContent = "이미 사용 중"; pendingKeyBind = null; setTimeout(renderKeyBindings, 700); return; }
+  if (duplicate || event.code === "Space" || event.key === "Shift") { const button = document.querySelector(`[data-bind="${pendingKeyBind}"]`); if (button) button.textContent = "이미 사용 중"; pendingKeyBind = null; setTimeout(renderKeyBindings, 700); return; }
   keyBinds[pendingKeyBind] = value;
   try { localStorage.setItem("descentKeyBinds", JSON.stringify(keyBinds)); } catch (_) {}
   Object.keys(keys).forEach(key => keys[key] = false);

@@ -10,7 +10,7 @@
 ## Run
 Open `index.html` in a modern desktop browser.
 
-Controls: WASD move · Left mouse click (attack toward pointer) or arrow keys attack · Shift dash · ESC pause.
+Controls: WASD move · Left mouse click (attack toward pointer) or arrow keys attack · Space or Shift dash · ESC pause.
 
 ## BUILD 0.10.6 updates
 - Pause menu is now a centered modal overlay.

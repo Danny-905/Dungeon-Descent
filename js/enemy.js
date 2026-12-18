@@ -168,8 +168,11 @@ function summonBossMinionWave(boss) {
 // 플레이어 피해 처리
 // ========================================
 
+const ENEMY_ATTACK_SCALE = 0.75;
+
 function damagePlayer(amount, sourceEnemy = null, elemental = null) {
   if (player.invincible > 0 || (typeof debugState !== "undefined" && debugState.enabled && debugState.godMode)) return false;
+  if (sourceEnemy) amount *= ENEMY_ATTACK_SCALE;
   const reduced = Math.max(1, Math.ceil((amount - player.defense) * (1 - (player.damageReduction || 0))));
   player.hp -= reduced;
   player.invincible = 50;
@@ -323,7 +326,7 @@ function updateEnemies() {
             if (forward >= 0 && forward <= 230 && side <= 43 + player.size / 2) {
               damagePlayer(Math.round(enemy.damage * 1.35 * attackPower), enemy, "fire");
             }
-            floorHazards.push({ type: "fire", x: enemy.x + Math.cos(enemy.bossMeleeAngle) * 125, y: enemy.y + Math.sin(enemy.bossMeleeAngle) * 125, radius: 48, warning: 0, active: 120, tick: 0, damage: 15 });
+            floorHazards.push({ type: "fire", x: enemy.x + Math.cos(enemy.bossMeleeAngle) * 125, y: enemy.y + Math.sin(enemy.bossMeleeAngle) * 125, radius: 48, warning: 0, active: 120, tick: 0, damage: 15 * ENEMY_ATTACK_SCALE });
           } else if (enemy.bossAttackType === "iceFan") {
             const aim = Math.atan2(enemy.bossAttackY - enemy.y, enemy.bossAttackX - enemy.x);
             const spread = enemy.bossPhase === 2 ? 0.72 : 0.58;
@@ -338,7 +341,7 @@ function updateEnemies() {
           } else if (enemy.bossAttackType === "poisonPool") {
             floorHazards.push({
               type: "poison", x: enemy.bossAttackX, y: enemy.bossAttackY,
-              radius: enemy.bossAttackRadius || 76, warning: 0, active: enemy.bossPhase === 2 ? 300 : 220, tick: 0, damage: 9
+              radius: enemy.bossAttackRadius || 76, warning: 0, active: enemy.bossPhase === 2 ? 300 : 220, tick: 0, damage: 9 * ENEMY_ATTACK_SCALE
             });
             const nearPool = Math.hypot(player.x - enemy.bossAttackX, player.y - enemy.bossAttackY);
             if (nearPool <= (enemy.bossAttackRadius || 76)) damagePlayer(Math.round(enemy.damage * 0.65 * attackPower), enemy, "poison");

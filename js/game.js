@@ -266,10 +266,60 @@ function returnToMainMenu() {
   updateGameBGM();
 }
 
-function saveAndReturnToMenu() { saveActiveRun(); returnToMainMenu(); }
+const exitDialog = document.getElementById("exitDialog");
+const exitHint = document.getElementById("exitHint");
+const resumeCountdown = document.getElementById("resumeCountdown");
+let resumeAt = 0;
+
+function confirmExit() {
+  if (!gamePaused || resumeAt) return;
+  exitHint.textContent = `‘아니요’를 선택하면 이어하기가 삭제되고 ${floor}층 보상으로 영혼 파편 ${floor}개를 받습니다.`;
+  exitDialog.showModal();
+}
+
+function finishExit(save) {
+  if (!exitDialog.open || !gamePaused || runRecorded) return;
+  if (save) {
+    if (!saveActiveRun()) {
+      exitHint.textContent = "저장에 실패했습니다. 저장 공간을 확인해 주세요.";
+      return;
+    }
+  } else {
+    try {
+      localStorage.removeItem(RUN_SAVE_KEY);
+    } catch {
+      exitHint.textContent = "이어하기를 삭제할 수 없습니다.";
+      return;
+    }
+    runRecorded = true;
+    metaProgress.soulShards += floor;
+    saveMetaProgress();
+    updateResumeButton();
+  }
+  exitDialog.close();
+  floorCountdown.style.display = "none";
+  returnToMainMenu();
+}
 
 function resumeGame() {
-  if (typeof closeSettingsPanel === "function") closeSettingsPanel();
+  if (!gamePaused || resumeAt || exitDialog.open) return;
+  closeSettingsPanel();
+  closeCodexMenu();
+  pauseOverlay.style.display = "none";
+  resumeAt = performance.now() + 3000;
+  resumeCountdown.querySelector("strong").textContent = "3";
+  resumeCountdown.hidden = false;
+}
+
+function updateResumeCountdown() {
+  const remaining = Math.ceil((resumeAt - performance.now()) / 1000);
+  if (remaining > 0) {
+    const number = resumeCountdown.querySelector("strong");
+    if (number.textContent !== String(remaining)) number.textContent = remaining;
+    return;
+  }
+  resumeAt = 0;
+  resumeCountdown.hidden = true;
   gamePaused = false;
   gameRunning = true;
   pauseOverlay.style.display = "none";
@@ -279,7 +329,13 @@ function resumeGame() {
 }
 
 document.addEventListener("keydown", function (e) {
-  if (e.key !== "Escape") return;
+  if (e.key !== "Escape" || exitDialog.open || e.repeat) return;
+  if (resumeAt) {
+    resumeAt = 0;
+    resumeCountdown.hidden = true;
+    pauseOverlay.style.display = "flex";
+    return;
+  }
   e.preventDefault();
 
   // 이벤트/성장 선택/상점에서는 선택을 취소하지 않고, 일반 플레이만 일시정지합니다.
@@ -305,6 +361,12 @@ let keyBinds = (() => { try { return { ...DEFAULT_KEY_BINDS, ...JSON.parse(local
 
 // 이동 키
 document.addEventListener("keydown", function (e) {
+  if (gameRunning && (e.code === "Space" || e.key === "Shift") &&
+      !abilitySelecting && !shopSelecting && !eventSelecting && !routeSelecting) {
+    e.preventDefault();
+    if (!e.repeat) startDash();
+    return;
+  }
   keys[e.key.toLowerCase()] = true;
 });
 
@@ -1382,7 +1444,7 @@ function chooseRoute(id) {
   nextFloor();
 }
 function saveActiveRun() {
-  if (!gameRunning || runRecorded) return;
+  if ((!gameRunning && !gamePaused) || runRecorded) return false;
   const save = {
     version:3, floor, pendingFloorAdvance: !!floorCountdownActive, gold, kills, level, experience, experienceToNextLevel,
     bossKillsThisRun, characterId:player.characterId,
@@ -1392,7 +1454,14 @@ function saveActiveRun() {
     items: floorCountdownActive ? [] : items,
     relicIds:ownedRelics.map(r => r.id), savedAt:Date.now()
   };
-  try { localStorage.setItem(RUN_SAVE_KEY, JSON.stringify(save)); updateResumeButton(); } catch(e) { console.warn("진행 저장 실패", e); }
+  try {
+    localStorage.setItem(RUN_SAVE_KEY, JSON.stringify(save));
+    updateResumeButton();
+    return true;
+  } catch (error) {
+    console.warn("진행 저장 실패", error);
+    return false;
+  }
 }
 function updateResumeButton() {
   const button = document.getElementById("resumeRunButton");
@@ -1591,6 +1660,7 @@ nextFloorButton.addEventListener("click", function () {
 // ========================================
 
 function gameLoop() {
+  if (resumeAt) updateResumeCountdown();
   updateGameBGM();
   // 타격 멈춤 + 새 층 페이드가 진할 때는 시뮬레이션 정지 (선택 화면에선 멈춤만 소진)
   const selecting = abilitySelecting || shopSelecting || eventSelecting || routeSelecting;

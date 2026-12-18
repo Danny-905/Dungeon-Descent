@@ -3253,3 +3253,33 @@ button:active:not(.menu-action),
 @media (prefers-reduced-motion: reduce) {
   .hud-pop, .xp-flash { animation: none }
 }
+
+#exitDialog {
+  width: min(410px, 90vw);
+  box-sizing: border-box;
+  padding: 30px 24px;
+  border: 1px solid #b79a67;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #282438, #12101c);
+  color: #fff4de;
+  text-align: center;
+  box-shadow: 0 18px 80px #090615cf, inset 0 0 0 5px #ffffff08;
+}
+#exitDialog::backdrop { background: #090714cb; backdrop-filter: blur(5px); }
+#exitTitle { margin: 14px 0; font-size: clamp(17px, 4vw, 22px); }
+#exitHint { color: #c8bed7; line-height: 1.7; word-break: keep-all; margin: 0 0 22px; }
+.exit-actions { display: flex; gap: 12px; }
+#exitDialog .menu-action { flex: 1; margin: 0; justify-content: center; text-align: center; }
+#resumeCountdown:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: #08061580;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: #ffe3a5;
+  letter-spacing: .2em;
+  text-shadow: 0 3px 10px #090412;
+}
+#resumeCountdown strong { font-size: 76px; line-height: 1.3; }
