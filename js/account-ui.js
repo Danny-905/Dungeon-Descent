@@ -86,23 +86,34 @@
 
   if (!overlay || !form || !usernameInput || !passwordInput) return;
 
-  function readCredentials() {
+  function readCredentials(mode) {
     const username = usernameInput.value.trim();
     const password = passwordInput.value;
-    if (username.length < 3 || username.length > 20) {
-      showMessage("아이디는 3~20자로 입력해 주세요.");
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+      showMessage("아이디는 3~20자의 영문 소문자, 숫자, _만 쓸 수 있습니다.");
       return null;
     }
     if (!password) {
       showMessage("비밀번호를 입력해 주세요.");
       return null;
     }
+    // 추후 비밀번호 규칙이 바뀌어도 기존 계정이 잠기지 않도록 로그인에서는 빈 값만 확인한다.
+    if (mode === "register") {
+      if (password.length < 8) {
+        showMessage("비밀번호는 8자 이상이어야 합니다.");
+        return null;
+      }
+      if (new TextEncoder().encode(password).length > 72) {
+        showMessage("비밀번호가 너무 깁니다. (최대 72바이트)");
+        return null;
+      }
+    }
     return { username, password };
   }
 
   async function submitAuth(mode) {
     if (busy) return;
-    const creds = readCredentials();
+    const creds = readCredentials(mode);
     if (!creds) {
       passwordInput.value = "";
       return;
