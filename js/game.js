@@ -269,11 +269,12 @@ function returnToMainMenu() {
 const exitDialog = document.getElementById("exitDialog");
 const exitHint = document.getElementById("exitHint");
 const resumeCountdown = document.getElementById("resumeCountdown");
+const RESUME_SECONDS = 2;
 let resumeAt = 0;
 
 function confirmExit() {
   if (!gamePaused || resumeAt) return;
-  exitHint.textContent = `‘아니요’를 선택하면 이어하기가 삭제되고 ${floor}층 보상으로 영혼 파편 ${floor}개를 받습니다.`;
+  exitHint.textContent = "‘아니요’를 선택하면 이어하기가 삭제되고 게임 오버와 같은 영혼 파편 보상을 받습니다.";
   exitDialog.showModal();
 }
 
@@ -292,8 +293,7 @@ function finishExit(save) {
       return;
     }
     runRecorded = true;
-    metaProgress.soulShards += floor;
-    saveMetaProgress();
+    lastRunShardReward = recordRunProgress({ floor, kills, bossKills: bossKillsThisRun });
     updateResumeButton();
   }
   exitDialog.close();
@@ -306,8 +306,8 @@ function resumeGame() {
   closeSettingsPanel();
   closeCodexMenu();
   pauseOverlay.style.display = "none";
-  resumeAt = performance.now() + 3000;
-  resumeCountdown.querySelector("strong").textContent = "3";
+  resumeAt = performance.now() + RESUME_SECONDS * 1000;
+  resumeCountdown.querySelector("strong").textContent = RESUME_SECONDS;
   resumeCountdown.hidden = false;
 }
 

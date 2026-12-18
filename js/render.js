@@ -151,6 +151,44 @@ function drawDebugHitboxes() {
 // 대시 잔상은 6개까지만 남김 (프레임당 위치 저장)
 const playerDashTrail = [];
 
+function drawDashGauge(hpY) {
+  const cooldown = player.dashCooldown || 0;
+  if (cooldown <= 0) return;
+  const charge = Math.max(0, 1 - cooldown / (player.dashCooldownMax || 105));
+  // 왼쪽 벽에서는 체력 바 위로, 위쪽 공간도 없으면 오른쪽으로 옮긴다.
+  let x = player.x - 37;
+  let y = Math.max(17, hpY + 3);
+  if (x < 17) {
+    if (hpY >= 34) {
+      x = player.x - 6;
+      y = hpY - 17;
+    } else {
+      x = player.x + 37;
+    }
+  }
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.beginPath();
+  ctx.arc(0, 0, 13, 0, Math.PI * 2);
+  ctx.fillStyle = "#100f20";
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#48455c";
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 0, 13, -Math.PI / 2, -Math.PI / 2 + charge * Math.PI * 2);
+  ctx.strokeStyle = "#65cce3";
+  ctx.stroke();
+
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold 11px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText((Math.ceil(cooldown / 6) / 10).toFixed(1), 0, 1);
+  ctx.restore();
+}
+
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -799,20 +837,12 @@ function draw() {
   // 플레이어 HP
   // ====================================
 
+  const hpY = Math.max(3, player.y - 32);
   ctx.fillStyle = "#333";
-
-  ctx.fillRect(player.x - 20, player.y - 32, 40, 6);
-
+  ctx.fillRect(player.x - 20, hpY, 40, 6);
   ctx.fillStyle = "#4cff7a";
-
-  ctx.fillRect(
-    player.x - 20,
-    player.y - 32,
-
-    40 * (player.hp / player.maxHp),
-
-    6
-  );
+  ctx.fillRect(player.x - 20, hpY, 40 * (player.hp / player.maxHp), 6);
+  drawDashGauge(hpY);
 
   if (typeof debugState !== "undefined" && debugState.enabled && debugState.hitboxes) drawDebugHitboxes();
 
