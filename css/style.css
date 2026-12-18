@@ -3253,3 +3253,106 @@ button:active:not(.menu-action),
 @media (prefers-reduced-motion: reduce) {
   .hud-pop, .xp-flash { animation: none }
 }
+
+/* 계정 로그인·회원가입 모달 */
+#accountOverlay {
+  animation: ui-overlay-fade 180ms ease-out both;
+}
+
+#accountOverlay .screen-box {
+  animation: ui-panel-pop 240ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.account-box {
+  width: min(440px, 94vw);
+}
+
+.account-desc {
+  margin: 0 0 18px;
+  color: #bba9c8;
+  font-size: 12px;
+}
+
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.account-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+  color: #d7c7e1;
+}
+
+.account-field input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--text);
+  background: #100b18;
+  border: 1px solid #6e527f;
+}
+
+.account-field input::placeholder {
+  color: #84758f;
+}
+
+.account-field input:focus {
+  outline: 2px solid #f3cbff;
+  outline-offset: 2px;
+  border-color: #dcadfa;
+}
+
+.account-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 8px;
+}
+
+.account-actions button {
+  padding: 10px 18px;
+  background: linear-gradient(180deg, #70429b, #3b2356);
+  border: 1px solid #c39ae0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+  font-size: 12px;
+}
+
+.account-actions button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.account-status {
+  margin: 14px 0 18px;
+  color: #f6e8ff;
+  font-size: 13px;
+  word-break: break-word;
+}
+
+.account-box .account-message {
+  min-height: 18px;
+  margin: 12px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--pink);
+}
+
+@media (max-width: 680px) {
+  .account-box {
+    padding: 22px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #accountOverlay,
+  #accountOverlay .screen-box {
+    animation: none;
+  }
+}

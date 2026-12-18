@@ -30,26 +30,29 @@ const DEFAULT_META_PROGRESS = {
   rebirths: 0
 };
 
+function normalizeMetaProgress(saved) {
+  if (!saved || typeof saved !== "object") return structuredClone(DEFAULT_META_PROGRESS);
+  return {
+    ...structuredClone(DEFAULT_META_PROGRESS),
+    ...saved,
+    unlockedCharacters: Array.isArray(saved.unlockedCharacters) ? saved.unlockedCharacters : ["knight"],
+    discoveredRelics: Array.isArray(saved.discoveredRelics) ? saved.discoveredRelics : [],
+    discoveredEnemies: Array.isArray(saved.discoveredEnemies) ? saved.discoveredEnemies : [],
+    discoveredBosses: Array.isArray(saved.discoveredBosses) ? saved.discoveredBosses : [],
+    discoveredEvents: Array.isArray(saved.discoveredEvents) ? saved.discoveredEvents : [],
+    unlockedAchievements: Array.isArray(saved.unlockedAchievements) ? saved.unlockedAchievements : [],
+    totalSynergies: Number(saved.totalSynergies) || 0,
+    upgrades: Object.fromEntries(Object.keys(DEFAULT_META_PROGRESS.upgrades).map((id) => [
+      id,
+      saved.upgrades?.[id] ?? DEFAULT_META_PROGRESS.upgrades[id]
+    ])),
+    rebirths: Math.max(0, Number(saved.rebirths) || 0)
+  };
+}
+
 function loadMetaProgress() {
   try {
-    const saved = JSON.parse(localStorage.getItem(META_STORAGE_KEY) || "null");
-    if (!saved || typeof saved !== "object") return structuredClone(DEFAULT_META_PROGRESS);
-    return {
-      ...structuredClone(DEFAULT_META_PROGRESS),
-      ...saved,
-      unlockedCharacters: Array.isArray(saved.unlockedCharacters) ? saved.unlockedCharacters : ["knight"],
-      discoveredRelics: Array.isArray(saved.discoveredRelics) ? saved.discoveredRelics : [],
-      discoveredEnemies: Array.isArray(saved.discoveredEnemies) ? saved.discoveredEnemies : [],
-      discoveredBosses: Array.isArray(saved.discoveredBosses) ? saved.discoveredBosses : [],
-      discoveredEvents: Array.isArray(saved.discoveredEvents) ? saved.discoveredEvents : [],
-      unlockedAchievements: Array.isArray(saved.unlockedAchievements) ? saved.unlockedAchievements : [],
-      totalSynergies: Number(saved.totalSynergies) || 0,
-      upgrades: Object.fromEntries(Object.keys(DEFAULT_META_PROGRESS.upgrades).map((id) => [
-        id,
-        saved.upgrades?.[id] ?? DEFAULT_META_PROGRESS.upgrades[id]
-      ])),
-      rebirths: Math.max(0, Number(saved.rebirths) || 0)
-    };
+    return normalizeMetaProgress(JSON.parse(localStorage.getItem(META_STORAGE_KEY) || "null"));
   } catch (error) {
     console.warn("영구 성장 데이터를 불러오지 못했습니다.", error);
     return structuredClone(DEFAULT_META_PROGRESS);
@@ -67,6 +70,7 @@ const META_UPGRADES = [
 ];
 
 function saveMetaProgress() {
+  if (DDAccount.state === "account") return DDAccount.save(); // 계정 기록은 게스트 저장 키에 쓰지 않는다.
   try {
     localStorage.setItem(META_STORAGE_KEY, JSON.stringify(metaProgress));
   } catch (error) {
@@ -299,6 +303,7 @@ function purchaseMetaUpgrade(id) {
   metaProgress.soulShards -= cost;
   metaProgress.upgrades[id] = level + 1;
   saveMetaProgress();
+  DDAccount.flush();
   renderMetaMenu();
   renderCharacterSelection();
 }
@@ -313,6 +318,7 @@ function performRebirth() {
   META_UPGRADES.forEach((upgrade) => { metaProgress.upgrades[upgrade.id] = 0; });
   metaProgress.rebirths = (Number(metaProgress.rebirths) || 0) + 1;
   saveMetaProgress();
+  DDAccount.flush();
   renderMetaMenu();
   renderCharacterSelection();
 }
@@ -332,6 +338,7 @@ function recordRunProgress(runData) {
   refreshCharacterUnlocks();
   const achievementReward = checkMetaAchievements();
   saveMetaProgress();
+  DDAccount.flush();
   renderCharacterSelection();
   return reward + achievementReward;
 }
