@@ -96,6 +96,8 @@ const DDAccount = (() => {
     refreshCharacterUnlocks();
     renderCharacterSelection();
     renderMetaMenu();
+    // 로그인 화면이 이 이벤트를 듣는다.
+    window.dispatchEvent(new Event("ddaccountchange"));
   }
 
   function loadAccount(data, gen) {
@@ -231,6 +233,7 @@ const DDAccount = (() => {
     refreshCharacterUnlocks();
     renderCharacterSelection();
     renderMetaMenu();
+    window.dispatchEvent(new Event("ddaccountchange"));
   }
 
   async function start() {
@@ -251,35 +254,26 @@ const DDAccount = (() => {
     if (loggingIn) return { error: "LOGIN_IN_PROGRESS" };
     loggingIn = true;
     try {
-      const requestGen = generation;
       let loginResult;
       try {
         loginResult = await api("POST", "api/login", { username, password });
       } catch (error) {
         return { error: "NETWORK_ERROR" };
       }
-      if (requestGen !== generation) return { error: "SERVICE_UNAVAILABLE" };
       if (loginResult.status !== 200) return { error: loginResult.data?.error || "SERVICE_UNAVAILABLE" };
       const gen = ++generation;
+      const dropSession = () => api("POST", "api/logout", {}).catch(() => {});
       let progressResult;
       try {
         progressResult = await api("GET", "api/progress");
       } catch (error) {
-        try {
-          await api("POST", "api/logout", {});
-        } catch (logoutError) {
-        }
-        if (gen !== generation) return { error: "NETWORK_ERROR" };
+        await dropSession();
         return { error: "NETWORK_ERROR" };
       }
       if (gen !== generation) return { error: "SERVICE_UNAVAILABLE" };
       const data = progressResult.data;
       if (progressResult.status !== 200 || !isProgressBody(data) || data.user.id !== loginResult.data?.user?.id) {
-        try {
-          await api("POST", "api/logout", {});
-        } catch (logoutError) {
-        }
-        if (gen !== generation) return { error: data?.error || "SERVICE_UNAVAILABLE" };
+        await dropSession();
         return { error: data?.error || "SERVICE_UNAVAILABLE" };
       }
       loadAccount(progressResult.data, gen);
@@ -330,6 +324,7 @@ const DDAccount = (() => {
   if (enabled) document.addEventListener("DOMContentLoaded", start);
 
   return {
+    get enabled() { return enabled; },
     get state() { return state; },
     get user() { return user ? { ...user } : null; },
     save,
