@@ -1,0 +1,48 @@
+name: dungeon
+
+services:
+  game:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      PUBLIC_URL: https://devwriet.com/dungeon/
+      DB_HOST: db
+      DB_NAME: dungeon_descent
+      DB_USER: dungeon_app
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in deploy/.env}
+      DB_PUBLIC_KEY_PATH: /mysql-public-key/public_key.pem
+    volumes:
+      - mysql-public-key:/mysql-public-key:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 256m
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.4
+    command: ["--secure-file-priv=/var/lib/mysql-files"]
+    environment:
+      MYSQL_DATABASE: dungeon_descent
+      MYSQL_ROOT_HOST: localhost
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in deploy/.env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in deploy/.env}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - mysql-public-key:/var/lib/mysql-files
+      - ./server/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./server/schema-progress.sql:/docker-entrypoint-initdb.d/02-schema-progress.sql:ro
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/03-init-db.sh:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "--protocol=tcp", "--host=127.0.0.1", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+    mem_limit: 768m
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  mysql-public-key:

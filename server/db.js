@@ -15,7 +15,10 @@ const pool = mysql.createPool({
 });
 
 pool.on("connection", connection => {
-  connection.query("SET time_zone = '+00:00'");
+  connection.query("SET time_zone = '+00:00'", err => {
+    // 대기 중인 쿼리도 실패하도록 소켓을 오류와 함께 닫는다.
+    if (err) connection.stream.destroy(err);
+  });
 });
 
 module.exports = pool;

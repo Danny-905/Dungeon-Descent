@@ -11,6 +11,7 @@ const publicUrl = new URL(process.env.PUBLIC_URL);
 const root = path.resolve(__dirname, "..");
 
 app.disable("x-powered-by");
+app.set("trust proxy", ["loopback", "uniquelocal"]);
 app.get("/favicon.ico", (req, res) => res.sendStatus(204));
 app.get(["/", "/index.html"], (req, res) => res.sendFile(path.join(root, "index.html")));
 for (const dir of ["css", "js", "images", "sounds"]) {
