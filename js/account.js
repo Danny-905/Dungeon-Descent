@@ -24,6 +24,8 @@ const DDAccount = (() => {
   const isProgressBody = (d) => Number.isInteger(d?.user?.id) && Number.isInteger(d.revision) && (d.progress === null || (typeof d.progress === "object" && !Array.isArray(d.progress)));
 
   async function api(method, path, body, timeout = 10000) {
+    // 디버그 모드에서는 랭킹 조회까지 포함해 서버에 요청하지 않는다.
+    if (!enabled) throw new Error("DEBUG_MODE");
     // 게임이 하위 경로에서 제공되므로 API 경로를 상대 경로로 둔다.
     const headers = { "Content-Type": "application/json" };
     if (user) headers["X-DD-User"] = String(user.id);
