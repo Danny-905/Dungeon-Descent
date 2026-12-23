@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS runs (
   floor_reached INT UNSIGNED NOT NULL,
   kills INT UNSIGNED NOT NULL,
   boss_kills INT UNSIGNED NOT NULL,
+  player_level INT UNSIGNED NULL,
   gold INT UNSIGNED NOT NULL,
   ended_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY ranking (floor_reached DESC, kills DESC),

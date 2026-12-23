@@ -17,10 +17,14 @@ Node.js 22 이상과 MySQL 8 기준이다. 개발 중에는 임시 세션이 서
 await fetch("api/runs", {
   method: "POST",
   headers: { "Content-Type": "application/json", "X-DD-User": String(user.id) },
-  body: JSON.stringify({ character_id: "knight", floor_reached: 4, kills: 25, boss_kills: 1, gold: 120 })
+  body: JSON.stringify({ character_id: "knight", floor_reached: 4, kills: 25, boss_kills: 1, level: 3, gold: 120 })
 });
 ```
 
-GET api/ranking은 클라이언트가 보낸 기록을 사용자별로 한 건씩 최대 50명까지 반환한다.
+GET api/ranking은 클라이언트가 보낸 기록을 사용자별로 한 건씩 페이지당 최대 50명씩 반환한다.
 층, 처치 수, 먼저 등록된 순으로 비교한다. 서버가 실제 플레이를 검증하지는 않는다.
 MySQL 8에서 PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED 오류가 나면 DB_PUBLIC_KEY_PATH에 신뢰할 수 있는 MySQL 서버의 public_key.pem 절대 경로를 설정한다.
+
+기존 DB는 배포 전에 migrate-run-level.sql을 한 번 실행한다. 새 DB는 schema.sql에 이미 레벨이 포함되어 있다.
+GET api/runs는 로그인 쿠키와 X-DD-User 헤더를 확인하고 본인 기록만 최신순으로 반환한다.
+이전 기록의 레벨은 null이다. 다음 페이지는 응답의 next 값을 플레이 조회의 before 또는 랭킹의 offset으로 보낸다.
