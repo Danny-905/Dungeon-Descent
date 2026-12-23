@@ -284,6 +284,7 @@ const DDAccount = (() => {
   }
 
   async function register(username, password) {
+    if (!enabled) return { error: "DEBUG_MODE" };
     try {
       const { status, data } = await api("POST", "api/register", { username, password });
       return status === 201 ? { user: data.user } : { error: data.error || "SERVICE_UNAVAILABLE" };

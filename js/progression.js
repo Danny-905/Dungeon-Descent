@@ -2,7 +2,8 @@
 // 영구 성장 / 캐릭터 해금 데이터
 // ========================================
 
-const META_STORAGE_KEY = "dungeonDescentMetaV1";
+// 디버그로 얻은 기록을 나중에 계정으로 가져오지 못하게 저장 칸을 나눈다.
+const META_STORAGE_KEY = debugState.enabled ? "dungeonDescentMetaV1Debug" : "dungeonDescentMetaV1";
 const BASE_RELIC_CATALOG = [
   { id: "feather", name: "질풍의 깃털", icon: "🪶", rarity: "일반" },
   { id: "heart", name: "생명의 심장", icon: "❤️", rarity: "일반" },
