@@ -324,6 +324,9 @@ const DDAccount = (() => {
   if (enabled) document.addEventListener("DOMContentLoaded", start);
 
   return {
+    submitRun: run => api("POST", "api/runs", run),
+    history: before => api("GET", "api/runs" + (before ? "?before=" + before : "")),
+    ranking: offset => api("GET", "api/ranking?offset=" + offset),
     get enabled() { return enabled; },
     get state() { return state; },
     get user() { return user ? { ...user } : null; },

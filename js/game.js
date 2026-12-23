@@ -56,7 +56,16 @@ let runRecorded = false;
 let autosaveFrameCounter = 0;
 let routeSelecting = false;
 let nextRoomModifier = "normal";
-const RUN_SAVE_KEY = "dungeonDescentActiveRunV1";
+let runOwnerId;
+
+function runSaveKey(ownerId = DDAccount.user?.id) {
+  const key = "dungeonDescentActiveRunV1";
+  if (debugState.enabled) return key + ":debug";
+  return ownerId ? key + ":" + ownerId : key;
+}
+
+window.addEventListener("ddaccountchange", updateResumeButton);
+document.addEventListener("DOMContentLoaded", updateResumeButton);
 const routeOverlay = document.getElementById("routeOverlay");
 const routeChoices = document.getElementById("routeChoices");
 let lastRunShardReward = 0;
@@ -234,7 +243,7 @@ const mainMenuOverlay = document.getElementById("mainMenuOverlay");
 const pauseOverlay = document.getElementById("pauseOverlay");
 
 function startGame() {
-  try { localStorage.removeItem(RUN_SAVE_KEY); } catch(e) {}
+  try { localStorage.removeItem(runSaveKey()); } catch(e) {}
   updateResumeButton();
   closeMetaMenu();
   closeCodexMenu();
@@ -287,13 +296,13 @@ function finishExit(save) {
     }
   } else {
     try {
-      localStorage.removeItem(RUN_SAVE_KEY);
+      localStorage.removeItem(runSaveKey(runOwnerId));
     } catch {
       exitHint.textContent = "이어하기를 삭제할 수 없습니다.";
       return;
     }
     runRecorded = true;
-    lastRunShardReward = recordRunProgress({ floor, kills, bossKills: bossKillsThisRun });
+    finishRunProgress();
     updateResumeButton();
   }
   exitDialog.close();
@@ -329,7 +338,7 @@ function updateResumeCountdown() {
 }
 
 document.addEventListener("keydown", function (e) {
-  if (e.key !== "Escape" || exitDialog.open || e.repeat) return;
+  if (e.key !== "Escape" || document.querySelector("dialog[open]") || e.repeat) return;
   if (resumeAt) {
     resumeAt = 0;
     resumeCountdown.hidden = true;
@@ -477,7 +486,7 @@ function nextFloor() {
 
   floor++;
   floorTransition = 40;
-  try { localStorage.removeItem(RUN_SAVE_KEY); } catch(e) {}
+  try { localStorage.removeItem(runSaveKey(runOwnerId)); } catch(e) {}
   floorEventHandled = false;
   eventEncounterCompleted = false;
   enemyProjectiles = [];
@@ -1059,11 +1068,16 @@ function updateUI() {
 // 게임 오버
 // ========================================
 
+function finishRunProgress() {
+  DDRecords.save({ floor_reached: floor, kills, level, gold }, runOwnerId);
+  lastRunShardReward = recordRunProgress({ floor, kills, bossKills: bossKillsThisRun });
+}
+
 function gameOver() {
   if (runRecorded) return;
   runRecorded = true;
   gameRunning = false;
-  try { localStorage.removeItem(RUN_SAVE_KEY); } catch(e) {}
+  try { localStorage.removeItem(runSaveKey(runOwnerId)); } catch(e) {}
   updateResumeButton();
 
   abilitySelecting = false;
@@ -1076,7 +1090,7 @@ function gameOver() {
   shopOverlay.style.display = "none";
   eventOverlay.style.display = "none";
 
-  lastRunShardReward = recordRunProgress({ floor, kills, bossKills: bossKillsThisRun });
+  finishRunProgress();
 
   document.getElementById(
     "result"
@@ -1092,6 +1106,7 @@ function gameOver() {
 // ========================================
 
 function restartGame() {
+  runOwnerId = DDAccount.user?.id ?? null;
   floor = 1;
   clearVisualEffects();
 
@@ -1456,7 +1471,7 @@ function saveActiveRun() {
     relicIds:ownedRelics.map(r => r.id), savedAt:Date.now()
   };
   try {
-    localStorage.setItem(RUN_SAVE_KEY, JSON.stringify(save));
+    localStorage.setItem(runSaveKey(runOwnerId), JSON.stringify(save));
     updateResumeButton();
     return true;
   } catch (error) {
@@ -1467,14 +1482,15 @@ function saveActiveRun() {
 function updateResumeButton() {
   const button = document.getElementById("resumeRunButton");
   if (!button) return;
-  try { button.style.display = localStorage.getItem(RUN_SAVE_KEY) ? "block" : "none"; } catch(e) { button.style.display = "none"; }
+  try { button.style.display = localStorage.getItem(runSaveKey()) ? "block" : "none"; } catch(e) { button.style.display = "none"; }
 }
 function resumeSavedRun() {
   let save;
-  try { save = JSON.parse(localStorage.getItem(RUN_SAVE_KEY) || "null"); } catch(e) { save = null; }
+  try { save = JSON.parse(localStorage.getItem(runSaveKey()) || "null"); } catch(e) { save = null; }
   if (!save || ![1,2,3].includes(save.version)) { updateResumeButton(); return; }
   closeMetaMenu(); closeCodexMenu();
   mainMenuOverlay.style.display = "none"; document.getElementById("gameOver").style.display = "none";
+  runOwnerId = DDAccount.user?.id ?? null;
   const advanceSavedFloor = !!save.pendingFloorAdvance;
   floor = Math.max(1, (save.floor|0) + (advanceSavedFloor ? 1 : 0)); gold = save.gold|0; kills = save.kills|0;
   level = Math.max(1, save.level|0); pendingLevelUps = 0; experience = save.experience|0; experienceToNextLevel = save.experienceToNextLevel || 50;
