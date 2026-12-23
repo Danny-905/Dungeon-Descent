@@ -50,6 +50,16 @@ if (debugState.enabled) {
 
     addCheckbox("히트박스", "hitboxes");
     addCheckbox("무적", "godMode");
+    addButton("플레이어 즉사", () => {
+      if (!isRunActive() || runRecorded) return;
+      routeSelecting = false;
+      routeOverlay.style.display = "none";
+      floorCountdownActive = false;
+      floorCountdown.style.display = "none";
+      player.hp = 0;
+      updateUI();
+      gameOver();
+    });
     addButton("다음 층", () => advanceFloor());
     addButton("보스 층", () => advanceFloor(floor + (5 - floor % 5)));
     addButton("골드 +500", () => { if (isRunActive()) { gold += 500; updateUI(); } });

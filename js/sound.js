@@ -43,6 +43,7 @@ bgmVolume = Math.max(0, Math.min(1, bgmVolume));
 explorationBGM.volume = bgmVolume;
 bossBGM.volume = bgmVolume;
 let activeBGM = null;
+let bgmBlocked = false;
 
 function startGameBGM() {
   updateGameBGM();
@@ -53,7 +54,7 @@ function updateGameBGM() {
     document.getElementById("gameOver");
   const bossAlive = typeof enemies !== "undefined" &&
     enemies.some(function (enemy) { return enemy.isBoss === true && enemy.hp > 0; });
-  const wantedTrack = !soundUnlocked || bgmVolume <= 0 ||
+  const wantedTrack = bgmBlocked || bgmVolume <= 0 ||
     (typeof gamePaused !== "undefined" && gamePaused) ||
     (gameOverScreen && gameOverScreen.style.display === "flex")
     ? null
@@ -69,7 +70,9 @@ function updateGameBGM() {
   if (!wantedTrack || !wantedTrack.paused) return;
   if (wantedTrack === bossBGM && activeBGM !== bossBGM) wantedTrack.currentTime = 0;
   activeBGM = wantedTrack;
-  wantedTrack.play().catch(() => {});
+  wantedTrack.play().catch(error => {
+    if (error.name === "NotAllowedError") bgmBlocked = true;
+  });
 }
 
 function setBgmVolume(value) {
@@ -109,6 +112,7 @@ function setSoundCategoryVolume(category, value) {
   try { localStorage.setItem("descentSoundCategories", JSON.stringify(soundCategoryVolumes)); } catch (_) {}
 }
 function unlockGameAudio() {
+  bgmBlocked = false;
   if (soundUnlocked) {
     updateGameBGM();
     return;
