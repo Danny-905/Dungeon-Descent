@@ -3410,3 +3410,19 @@ button:active:not(.menu-action),
 .records-list p:empty { display: none; }
 #recordsMore:not([hidden]) { margin-top: 12px; }
 #recordNotice { color: #ffca90; }
+
+.records-list .run-character { white-space: nowrap; }
+.run-character img {
+  vertical-align: middle;
+  margin-right: 6px;
+  image-rendering: pixelated;
+  object-fit: contain;
+  background: #191322;
+  border: 1px solid #695180;
+  border-radius: 6px;
+}
+@media (max-width: 420px) {
+  #recordsDialog { padding: 12px; }
+  .records-list table { font-size: 12px; }
+  .run-character img { width: 26px; height: 26px; margin-right: 4px; }
+}

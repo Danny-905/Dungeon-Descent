@@ -34,7 +34,7 @@ router.get("/runs", async (req, res) => {
   const before = Number(req.query.before ?? 4294967296);
   if (!Number.isSafeInteger(before) || before < 1) return res.status(400).json({ error: "INVALID_INPUT" });
   const [rows] = await pool.execute(
-    "SELECT id, floor_reached, kills, player_level AS level, gold FROM runs WHERE user_id = ? AND id < ? ORDER BY id DESC LIMIT 51",
+    "SELECT id, character_id, floor_reached, kills, player_level AS level, gold FROM runs WHERE user_id = ? AND id < ? ORDER BY id DESC LIMIT 51",
     [userId, before]
   );
   const next = rows.length > 50 ? rows[49].id : null;

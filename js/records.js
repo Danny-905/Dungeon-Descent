@@ -22,9 +22,10 @@ const DDRecords = (() => {
       notice.hidden = false;
       return;
     }
+    const run = { ...record, character_id: player.characterId };
     if (!owner) {
       try {
-        localStorage.setItem(guestKey, JSON.stringify([record, ...guestRuns()]));
+        localStorage.setItem(guestKey, JSON.stringify([run, ...guestRuns()]));
       } catch {
         notice.textContent = "이 브라우저에 플레이 기록을 저장하지 못했습니다.";
         notice.hidden = false;
@@ -33,7 +34,7 @@ const DDRecords = (() => {
     }
 
     const request = DDAccount.submitRun({
-      ...record, character_id: player.characterId, boss_kills: bossKillsThisRun
+      ...run, boss_kills: bossKillsThisRun
     }).then(({ status }) => status === 201).catch(() => false);
     pending = Promise.all([pending, request]).then(([, saved]) => {
       if (!saved && owner === DDAccount.user?.id) {
@@ -72,12 +73,21 @@ const DDRecords = (() => {
         next = response.data.next;
       }
       for (const run of rows) {
+        const character = CHARACTERS.find(item => item.id === run.character_id);
         if (ranking) {
-          const character = CHARACTERS.find(item => item.id === run.character_id);
           const row = addRow(body, [body.rows.length + 1, run.floor_reached, run.username, character?.name]);
           if (run.username === DDAccount.user?.username) row.classList.add("my-rank");
         } else {
-          addRow(body, [run.floor_reached, run.kills, run.level, run.gold]);
+          const row = addRow(body, [run.floor_reached, run.kills, run.level, run.gold, character?.name]);
+          if (character) {
+            const portrait = new Image(32, 32);
+            portrait.alt = "";
+            portrait.onerror = () => portrait.remove();
+            portrait.src = `images/characters/${character.id}.png`;
+            const cell = row.lastElementChild;
+            cell.className = "run-character";
+            cell.prepend(portrait);
+          }
         }
       }
       status.textContent = body.rows.length ? "" : "아직 완료한 탐험이 없습니다.";
@@ -94,7 +104,7 @@ const DDRecords = (() => {
     title.textContent = ranking ? "랭킹보드" : "플레이 조회";
     header.replaceChildren();
     body.replaceChildren();
-    addRow(header, ranking ? ["순위", "최고층", "계정 이름", "캐릭터"] : ["최고층", "킬 수", "레벨", "골드"]);
+    addRow(header, ranking ? ["순위", "최고층", "계정 이름", "캐릭터"] : ["최고층", "킬 수", "레벨", "골드", "캐릭터"]);
     dialog.showModal();
     dialog.querySelector(".records-list").scrollTop = 0;
     page(ranking, 0, ++view);
